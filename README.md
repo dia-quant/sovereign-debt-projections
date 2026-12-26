@@ -1,9 +1,11 @@
 # Sovereign debt projections and crisis risk
 
+**[Open the interactive dashboard](https://dia-quant.github.io/sovereign-debt-projections/)**
+
 Projects general government debt (% of GDP) to 2031 for ten countries (Ghana, Sri Lanka, Italy,
 Brazil, India, Kenya, Egypt, Nigeria, Tunisia and Turkey), breaks down past changes, stress-tests the outlook and gives tested 80% ranges.
 A second model scores 93 developing countries on the chance of external debt distress within three years.
-Results: [projections](output/results.md) and [crisis model](output/crisis.md). For the interactive dashboard, download `output/dashboard.html` and open it in a browser.
+Results: [projections](output/results.md) and [crisis model](output/crisis.md).
 
 ## Run it
 
@@ -23,7 +25,8 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md). 
 - `debtmodel/data.py`: sources and derived ratios.
 - `debtmodel/crisis_data.py`: what counts as a crisis, and the warning signs.
 - `debtmodel/crisis.py`: the crisis model and its backtest.
-- `dashboard/template.html`: the interactive page. Its JavaScript repeats the debt equation in `model.py`, so change both together.
+- `dashboard/template.html`: the interactive page. Its JavaScript repeats the debt equation in `model.py`, so change both together. The live site is served from the
+  `gh-pages` branch, where `output/dashboard.html` is copied as `index.html`; it does not update by itself.
 
 ## Method
 
