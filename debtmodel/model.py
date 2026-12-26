@@ -1,4 +1,4 @@
-"""Debt dynamics: decomposition, projection, stress tests, simulation.
+"""Debt dynamics: decomposition, projection, stress tests.
 
 Law of motion (debt and balances in % of GDP, rates as fractions):
 
@@ -7,10 +7,7 @@ Law of motion (debt and balances in % of GDP, rates as fractions):
 i effective interest rate, a foreign-currency share, e depreciation, g real growth,
 p GDP deflator inflation, pb primary balance, sfa everything else (stock-flow adjustment).
 """
-import numpy as np
 import pandas as pd
-
-SHOCKS = ["growth", "deflator", "depreciation", "pb", "sfa"]
 
 
 def step(d, i, a, e, g, p, pb, sfa=0.0):
@@ -52,38 +49,6 @@ def project(d0, path, fx_share):
         d = step(d, r.eff_rate, fx_share, r.depreciation, r.growth, r.deflator, r.pb, getattr(r, "sfa", 0.0))
         out.append(d)
     return pd.Series(out, index=path.index)
-
-
-def shock_pool(h, window=15):
-    """Joint yearly deviations from the window mean, so shocks keep their co-movement."""
-    x = h[SHOCKS].dropna().tail(window)
-    return x - x.mean()
-
-
-def simulate(d0, path, fx_share, pool, n=5000, block=2, seed=0, persistent=True):
-    """Block-bootstrap historical shocks around the baseline. Returns array (n, years).
-
-    With `persistent`, each path also gets one constant deviation: the average of five
-    consecutive historical years. It represents the baseline averages themselves being wrong.
-    """
-    rng = np.random.default_rng(seed)
-    T, m, z = len(path), len(pool), pool.to_numpy()
-    starts = rng.integers(0, m, size=(n, T // block + 1))
-    idx = ((starts[:, :, None] + np.arange(block)) % m).reshape(n, -1)[:, :T]
-    draws = z[idx]
-    if persistent:
-        first = rng.integers(0, m, size=n)   # wraps round, so deviations average to zero
-        draws = draws + z[(first[:, None] + np.arange(5)) % m].mean(axis=1)[:, None, :]
-    s = {k: draws[:, :, j] for j, k in enumerate(SHOCKS)}
-    d, out = np.full(n, float(d0)), np.empty((n, T))
-    sfa = path["sfa"].to_numpy() if "sfa" in path else np.zeros(T)
-    for t, r in enumerate(path.itertuples()):
-        d = step(d, r.eff_rate, fx_share, r.depreciation + s["depreciation"][:, t],
-                 r.growth + s["growth"][:, t], r.deflator + s["deflator"][:, t],
-                 r.pb + s["pb"][:, t], sfa[t] + s["sfa"][:, t])
-        d = np.maximum(d, 0)
-        out[:, t] = d
-    return out
 
 
 def stress_paths(path, h, start, window=15):

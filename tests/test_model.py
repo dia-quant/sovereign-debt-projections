@@ -1,5 +1,5 @@
 import numpy as np, pandas as pd, pytest
-from debtmodel import model as m
+from debtmodel import backtest, ranges, model as m
 from debtmodel.data import load, COUNTRIES
 from debtmodel.scenarios import baseline
 
@@ -39,11 +39,6 @@ def test_primary_balance_less_interest_is_overall_balance(panel, iso):
     interest = prev * x.eff_rate / ((1 + x.growth) * (1 + x.deflator))
     assert np.allclose((x.pb - interest - x.balance).iloc[1:], 0, atol=1e-5)
 
-def test_zero_shocks_collapse_to_baseline():
-    pool = pd.DataFrame(0., index=range(10), columns=m.SHOCKS)
-    s = m.simulate(80, path(), .3, pool, n=50)
-    assert np.allclose(s, m.project(80, path(), .3).to_numpy())
-
 @pytest.mark.parametrize("iso", COUNTRIES)
 def test_every_stress_raises_debt(panel, iso):
     h, d0, p, a = baseline(panel, iso)
@@ -52,10 +47,26 @@ def test_every_stress_raises_debt(panel, iso):
         end = m.project(d0, q, a).iloc[-1]
         assert end == pytest.approx(base) if (name == "Currency" and a == 0) else end > base, name
 
-def test_simulated_shocks_are_unbiased():
-    # pb enters linearly, so with no interest-growth gap the mean path must equal the baseline
-    pool = pd.DataFrame(0., index=range(15), columns=m.SHOCKS)
-    pool["pb"] = np.r_[np.full(5, -1.), np.full(5, 3.), np.full(5, -2.)]
-    p = path(eff_rate=0., growth=0., deflator=0.)
-    s = m.simulate(80, p, 0, pool, n=40000)
-    assert s.mean(axis=0) == pytest.approx(np.full(5, 80.), abs=.2)
+
+@pytest.fixture(scope="module")
+def errors(): return ranges.load()
+
+def test_errors_match_a_published_forecast(errors):
+    # WEO October 2019, Sri Lanka: error is actual change less forecast change
+    x = errors[(errors.iso == "LKA") & (errors.edition == 2019)].set_index("k")
+    p = load(); a = p[p.iso == "LKA"].set_index("year").debt
+    assert x.error[4] == pytest.approx((a[2022] - a[2018]) - (x.forecast[4] - x.debt0[4]), abs=.1)
+
+def test_later_years_backtest_uses_no_future_errors(errors):
+    changed = errors.copy(); changed.loc[changed.year >= 2016, "error"] = 999
+    cols = ["p10", "p50", "p90"]
+    a, b = (backtest.later_years(x) for x in (errors, changed))
+    assert np.allclose(a[a.edition <= 2016][cols], b[b.edition <= 2016][cols])
+
+def test_ranges_cover_what_they_claim(errors):
+    assert backtest.coverage(backtest.new_countries(errors)) == pytest.approx(.80, abs=.02)
+    assert backtest.coverage(backtest.later_years(errors)) > .70
+
+def test_range_widens_with_volatility_and_debt(errors):
+    w = lambda d, v: (lambda q: q[.9] - q[.1])(ranges.quantiles(errors, d, v))
+    assert (w(100, 5) > w(100, 2)).all() and (w(100, 5) > w(40, 5)).all()

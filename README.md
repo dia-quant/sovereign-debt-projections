@@ -1,7 +1,7 @@
 # Sovereign debt projections
 
 Projects general government debt (% of GDP) to 2031 for Ghana, Sri Lanka, Italy, Brazil and India,
-breaks down past changes, stress-tests the outlook and backtests the method.
+breaks down past changes, stress-tests the outlook and gives tested 80% ranges.
 Results: [output/results.md](output/results.md).
 
 ## Run it
@@ -14,8 +14,9 @@ Results: [output/results.md](output/results.md).
 ## Where things are
 
 - `debtmodel/scenarios.py`: baseline assumptions. Change these first.
-- `debtmodel/model.py`: debt equation, decomposition, stress tests, simulation.
-- `debtmodel/backtest.py`: the pretend-it-is-year-T test.
+- `debtmodel/model.py`: debt equation, decomposition, stress tests.
+- `debtmodel/ranges.py`: past IMF forecast errors and the 80% ranges built from them.
+- `debtmodel/backtest.py`: checks the ranges on countries and years they were not built from.
 - `debtmodel/data.py`: sources and derived ratios.
 
 ## Method
@@ -31,15 +32,19 @@ Results: [output/results.md](output/results.md).
 - **Stress tests**, from 2027: growth or primary balance one standard deviation (15 years) worse for two years;
   +200bp on new borrowing with 20% of debt repricing a year; a one-off 30% rise in the price of foreign currency;
   all four at half size.
-- **Simulation.** Resamples each country's last 15 years of joint shocks, plus one persistent deviation per path.
+- **80% ranges** (prediction intervals) come from how wrong the IMF's own debt forecasts were in nine archived editions,
+  2010-2019, for over 180 countries. Errors are scaled by each country's debt level and past volatility, then pooled by
+  years ahead. The range is placed around the IMF forecast, not our baseline, because that is what was tested.
+  It leans upward because debt usually ended above the forecast (by a median of 10 points of GDP six years out).
 
 ## Known weaknesses
 
-- **The 80% range is too narrow.** In the backtest it contained the outcome roughly two-thirds of the time.
-- **Trailing averages do not forecast well.** In the backtest they did slightly worse than assuming unchanged debt.
-  The live baseline uses published forecasts instead, which this backtest does not evaluate.
-- **The backtest is generous.** It uses today's revised data, not what was known then. Its windows overlap and
-  most include COVID, so there are far fewer independent observations than the row count suggests.
+- **Crisis countries escape the range more often.** Overall it held 80% of outcomes for unseen countries and 75% for later
+  years, but for Sri Lanka and Ghana it held fewer than half in the later-years test. Read their ranges as too narrow.
+- **It assumes the IMF is as optimistic now as in 2010-2019.** All those editions' longer forecasts run into COVID, though the
+  bias was similar before 2020. If forecasts have improved, the ranges sit too high.
+- **Fewer independent tests than it looks.** The scaling was chosen from four options using these same tests. Overlapping years and global shocks mean thousands of errors, but only a few episodes.
+- **"Actual" debt is today's revised figure.** Editions for 2014 and from 2020 on could not be downloaded.
 - **Interest is net** of what the government earns on its assets, following the IMF's primary balance. This matters most for
   Brazil, whose gross interest bill is noticeably larger.
 - **Two forecast vintages are mixed** (see Baseline). 2025 figures are still partly estimates.
@@ -52,4 +57,5 @@ Results: [output/results.md](output/results.md).
 
 - Müller, Xu, Lehbib and Chen (2025), *The Global Macro Database*, NBER WP 33714, release 2026_09. Check its terms before redistributing data.
 - IMF DataMapper: Fiscal Monitor (debt, overall and primary balance); World Economic Outlook, October 2026 (growth, prices, GDP in dollars).
+- IMF World Economic Outlook archived databases, 2010-2019 (past forecasts).
 - World Bank: `DT.DOD.DPPG.CD` (public external debt).
