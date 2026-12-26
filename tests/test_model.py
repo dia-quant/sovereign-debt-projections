@@ -70,3 +70,9 @@ def test_ranges_cover_what_they_claim(errors):
 def test_range_widens_with_volatility_and_debt(errors):
     w = lambda d, v: (lambda q: q[.9] - q[.1])(ranges.quantiles(errors, d, v))
     assert (w(100, 5) > w(100, 2)).all() and (w(100, 5) > w(40, 5)).all()
+
+def test_drawn_misses_match_the_range(errors):
+    m = ranges.sample_misses(errors); q = ranges.quantiles(errors, 1.0, 1.0) / ranges.scale(1.0, 1.0)
+    assert len(m) == 150 and not m.index.duplicated().any()
+    assert (m[6] > q[.9][6]).mean() == pytest.approx(.1, abs=.02) and (m[6] < q[.1][6]).mean() == pytest.approx(.1, abs=.02)
+    assert (m[3] > q[.9][3]).mean() == pytest.approx(.1, abs=.05)

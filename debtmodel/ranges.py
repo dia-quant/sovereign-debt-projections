@@ -53,6 +53,7 @@ def build_errors():
         lines = (RAW / "weo" / f"{e}.tsv").read_text(encoding="latin-1").splitlines()
         head = lines[0].split("\t")
         col, iso, code = {int(h): i for i, h in enumerate(head) if h.isdigit()}, head.index("ISO"), head.index("WEO Subject Code")
+        country = head.index("Country")
         n = 0
         for r in (l.split("\t") for l in lines[1:]):
             if len(r) <= code or r[code] != CODE or r[iso] not in actual:
@@ -64,10 +65,10 @@ def build_errors():
                 y = ed - 1 + k
                 f = _number(r[col[y]]) if y in col else np.nan
                 if y <= LAST_ACTUAL:
-                    rows.append((r[iso], ed, k, y, f0, f, vol, (a.get(y, np.nan) - a0) - (f - f0)))
+                    rows.append((r[iso], r[country].strip('" '), ed, k, y, f0, f, vol, (a.get(y, np.nan) - a0) - (f - f0)))
         if n < 100:
             raise ValueError(f"{e}: only {n} debt series found; is the download a real data file?")
-    return pd.DataFrame(rows, columns=["iso", "edition", "k", "year", "debt0", "forecast", "vol", "error"]).dropna()
+    return pd.DataFrame(rows, columns=["iso", "country", "edition", "k", "year", "debt0", "forecast", "vol", "error"]).dropna()
 
 
 def load():
@@ -80,6 +81,16 @@ def quantiles(errors, debt0, vol, qs=(.1, .5, .9)):
     out = pd.DataFrame({q: r.groupby(errors.k).quantile(q) for q in qs})
     out[r.groupby(errors.k).size() < 50] = np.nan
     return out.reindex(range(1, MAX_K + 1)) * scale(debt0, vol)
+
+
+def sample_misses(errors, n=150):
+    """n complete six-year error paths (in scale units), evenly spaced by size of the final error.
+
+    Even spacing keeps the drawn lines faithful: a tenth end above the 90th percentile and a tenth below the 10th.
+    """
+    x = errors.assign(unit=errors.error / scale(errors.debt0, errors.vol))
+    w = x.pivot(index=["country", "edition"], columns="k", values="unit").dropna().sort_values(MAX_K)
+    return w.iloc[((np.arange(n) + .5) / n * len(w)).astype(int)]
 
 
 def prob_above(errors, debt0, vol, k, gap):
