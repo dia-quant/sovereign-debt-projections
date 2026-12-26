@@ -11,7 +11,8 @@ WDI = {"reserves": "FI.RES.TOTL.CD", "ext_debt": "DT.DOD.DECT.CD", "short_term":
        "service": "DT.TDS.DECT.CD", "ppg": "DT.DOD.DPPG.CD"}
 # International Debt Statistics (World Bank source 6) needs its own API path
 IDS = {"int_arrears_official": "DT.IXA.OFFT.CD", "prin_arrears_official": "DT.AXA.OFFT.CD",
-       "int_arrears_private": "DT.IXA.PRVT.CD", "prin_arrears_private": "DT.AXA.PRVT.CD", "rescheduled": "DT.TXR.DPPG.CD"}
+       "int_arrears_private": "DT.IXA.PRVT.CD", "prin_arrears_private": "DT.AXA.PRVT.CD", "rescheduled": "DT.TXR.DPPG.CD",
+       "principal": "DT.AMT.DLXF.CD", "interest": "DT.INT.DPPG.CD", "private": "DT.DOD.PRVT.CD", "variable": "DT.DOD.VTOT.CD"}
 
 ARREARS_JUMP, RESCHEDULED, CLEAR_YEARS = 3.0, 5.0, 3   # % of public external debt; years
 
@@ -75,7 +76,21 @@ def build(jump=ARREARS_JUMP, resch=RESCHEDULED):
         "arrears": arrears,
         "past_crisis_years": event.astype(int).rolling(15, min_periods=1).sum(),
     }
+    # Candidate signs added later; scripts/crisis_select.py decides which are used
+    ext, res, usa = t(raw.ext_debt), t(raw.reserves), g.loc["USA"].reindex(range(1970, LAST_ACTUAL + 1))
+    f.update({
+        "need_reserves": 100 * (t(raw.short_term) + t(raw.principal) - m("CA_USD") * 1e6) / res,
+        "reserves_change": 100 * res.diff(2) / ext.shift(2),
+        "private_share": 100 * t(raw.private) / ppg,
+        "variable_share": 100 * t(raw.variable) / ext,
+        "interest_exports": 100 * t(raw.interest) / (m("exports_USD") * 1e6),
+        "debt_change3": m("govdebt_GDP").diff(3),
+        "depreciation": 100 * m("USDfx").pct_change(fill_method=None),
+        "arrears_change3": arrears.diff(3),
+        "us_rate": pd.DataFrame({i: usa.strate for i in isos}),
+        "us_rate_change": pd.DataFrame({i: usa.strate.diff(2) for i in isos}),
+    })
     f.update(event=event, start=start, in_crisis=in_crisis, observed=observed)
     p = pd.concat({k: v.stack(future_stack=True) for k, v in f.items()}, axis=1).rename_axis(["year", "iso"]).reset_index()
     p.insert(1, "country", p.iso.map(names))
-    return p[p.observed].drop(columns="observed").sort_values(["iso", "year"]).reset_index(drop=True)
+    return p[p.observed].drop(columns="observed").replace([np.inf, -np.inf], np.nan).sort_values(["iso", "year"]).reset_index(drop=True)

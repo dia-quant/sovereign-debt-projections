@@ -46,17 +46,21 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md).
 - **What counts as a crisis.** Unpaid interest and principal on external public debt jumps by at least 3% of that debt in a year,
   or at least 5% is rescheduled, after three years without either. The Global Macro Database's own crisis marker was not used:
   it misses Ghana and Sri Lanka in 2022 and Zambia in 2020.
-- **Model.** Regularised logistic regression on 11 warning signs, for countries not already in distress. Gradient-boosted trees
-  scored about the same, so the simpler model is used.
-- **Backtest.** Each year from 2000 to 2022 is scored by a model trained only on outcomes known by then.
+- **Model.** The average of a regularised logistic regression and gradient-boosted trees, on 13 warning signs, for countries not
+  already in distress. Recent years count more (weight halves every 10 years), because crises were far more common in the 1980s and 1990s.
+- **How it was chosen.** 21 set-ups were compared on 2000-2010 only (the main ones are in `scripts/crisis_select.py`), and the winner was then tested on 2013-2022.
+  US interest rates, creditor mix, reserve losses, currency falls and debt falling due were tried and did not help.
+- **Result on 2013-2022.** Ranking score 0.78 (first version 0.75); log loss about 6% lower; average score 9% against 7% that happened (first version 12%).
 
 Its limits:
 
-- **Most ranking power comes from history.** Past crises and existing arrears alone rank countries about as well (and slightly
-  better from 2010 on). The economic signs help more with countries that have no recent history, but that rests on 13 countries.
-- **It misses first-time crises and false alarms are common.** Flagging the riskiest fifth caught 60% of cases; about 3 in 10 flags were right.
-  Lebanon ranked 54th of 93 at the end of 2019, just before it defaulted.
-- **Scores run high.** Cases scored over 40% ended in distress 44% of the time, against 56% predicted.
+- **Most ranking power comes from history.** Past crises and existing arrears alone score 0.77, and do as well for countries with
+  little history (which rests on only 9 countries). The full model mainly gives more realistic percentages and catches more cases.
+- **It misses first-time crises and false alarms are common.** Flagging the riskiest fifth caught 64% of cases; about 1 in 4 flags were right.
+  Lebanon (end of 2019) and Ghana (end of 2021) ranked mid-table just before defaulting.
+- **Middling scores still run high.** Scores of 5-20% came true less often than stated.
+- **Some fitted weights are counterintuitive** (external debt/GDP and rising government debt slightly lower the logistic score), a sign
+  of overlapping signs and few crises. They are left out of the listed reasons.
 - **The label is about foreign creditors.** It caught 18 of 26 well-known defaults we listed. It misses bond swaps without missed
   payments and domestic-debt defaults, and it includes some small or technical events. Old unresolved arrears raise some scores.
 - **Developing countries only.** The World Bank debt data excludes Italy and other advanced economies.

@@ -33,3 +33,19 @@ def test_backtest_ignores_later_outcomes(panel):
     changed.loc[late & changed.y.notna(), "y"] = 1 - changed.y
     a, b = (c.backtest(x, years=[2010]).p for x in (r, changed))
     assert np.allclose(a, b)
+
+def test_recent_years_weigh_more():
+    w = c.weights(pd.Series([2000, 2010]), 10)
+    assert w[1] == pytest.approx(2 * w[0]) and w.mean() == pytest.approx(1)
+
+def test_held_out_performance_does_not_regress(panel):
+    from sklearn.metrics import roc_auc_score
+    b = c.backtest(c.sample(panel, 2025), years=range(2013, 2023))
+    assert roc_auc_score(b.y, b.p) > .75
+
+def test_reasons_point_the_right_way(panel):
+    rows = c.sample(panel, 2025); s, _ = c.score_now(rows, 2025); now = rows[rows.year == 2025].set_index("iso")
+    for sign, (text, way) in c.REASONS.items():
+        named = s.iso[s.drivers.str.split(", ").apply(lambda d: text in d)]
+        if len(named):
+            assert ((now[sign][named] - now[sign].median()) * way > 0).mean() > .8, sign

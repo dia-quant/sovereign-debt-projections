@@ -1,6 +1,7 @@
 """Backtest the crisis model, score today's countries, write output/crisis.md and charts."""
 import sys; from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(ROOT))
+import os; os.environ.setdefault("OMP_NUM_THREADS", "1")
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, numpy as np, pandas as pd
 from sklearn.metrics import roc_auc_score as auc
@@ -13,14 +14,15 @@ plt.rcParams.update({"font.size": 10, "text.color": INK, "axes.edgecolor": GRID,
 P = pd.read_csv(PANEL); R = c.sample(P, YEAR)
 clean = lambda b: b[(b.past_crisis_years == 0) & (b.arrears < 3)]
 hist = ["arrears", "past_crisis_years"]
-runs = {"Model (all 11 signs)": c.backtest(R), "Boosted trees (all 11 signs)": c.backtest(R, c.boosted),
-        "Past crises and arrears only": c.backtest(R, cols=hist), "Economic signs only": c.backtest(R, cols=[x for x in c.COLS if x not in hist]),
-        "Government debt / GDP only": c.backtest(R, cols=["gov_debt"])}
+old = dict(make=c.logit, half_life=None)
+runs = {"Model": c.backtest(R), "First version": c.backtest(R, cols=c.BASE, **old), "Past crises and arrears only": c.backtest(R, cols=hist, **old),
+        "Government debt / GDP only": c.backtest(R, cols=["gov_debt"], **old)}
 rows = {}
-for n, b in runs.items():
-    k = clean(b)
-    rows[n] = {"ranking score": auc(b.y, b.p), "2010 on": auc(b.y[b.year >= 2010], b.p[b.year >= 2010]), "no recent history": auc(k.y, k.p), **c.flags(b)}
-T = pd.DataFrame(rows).T.rename_axis("method"); L = runs["Model (all 11 signs)"]; K = clean(L)
+HOLD = 2013        # nothing from here on was used to choose the model
+for n, full in runs.items():
+    b = full[full.year >= HOLD]; k = clean(b)
+    rows[n] = {"ranking score": auc(b.y, b.p), "no recent history": auc(k.y, k.p), **c.flags(b), "average score": b.p.mean()}
+T = pd.DataFrame(rows).T.rename_axis("method"); full = runs["Model"]; L = full[full.year >= HOLD]; K = clean(L)
 cal = L.groupby(pd.cut(L.p, [0, .05, .1, .2, .4, 1])).agg(predicted=("p", "mean"), happened=("y", "mean"), cases=("y", "size"))
 cal.index = pd.Index(["under 5%", "5-10%", "10-20%", "20-40%", "over 40%"], name="score")
 cases = []
@@ -39,8 +41,8 @@ def barh(ax, lab, val, title, color=BLUE):
 top = S.head(20)
 fig, ax = plt.subplots(figsize=(8, 6.2), layout="constrained"); barh(ax, top.country, top.p, "Highest scores: chance of external debt distress starting in 2026-28")
 fig.savefig(OUT / "5_crisis_scores.png", dpi=200, facecolor="white"); plt.close(fig)
-fig, ax = plt.subplots(figsize=(8, 2.9), layout="constrained")
-barh(ax, T.index, T.caught, "Crises caught when flagging the riskiest fifth of countries each year, 2000-2022", [BLUE] + [MUTE] * 4)
+fig, ax = plt.subplots(figsize=(8, 2.5), layout="constrained")
+barh(ax, T.index, T.caught, "Crises caught when flagging the riskiest fifth of countries each year, 2013-2022", [BLUE] + [MUTE] * 3)
 fig.savefig(OUT / "6_crisis_backtest.png", dpi=200, facecolor="white"); plt.close(fig)
 
 def md(t):
@@ -49,8 +51,8 @@ def md(t):
 show = S.head(20).assign(p=lambda x: (100 * x.p).round().astype(int).astype(str) + "%").set_index("country").drop(columns="iso").rename(columns={"p": "score", "drivers": "main reasons", "missing": "signs missing"})
 (OUT / "crisis.md").write_text("\n\n".join(["# Crisis model results", f"Score: chance that external debt distress starts within three years, using data to {YEAR}. "
  "A statistical score, not a rating or a forecast of default.", "## Highest scores now", md(show), "![](5_crisis_scores.png)",
- f"Already in distress, so not scored ({len(inc)}): " + ", ".join(inc) + ".", "## Backtest 2000-2022, each year trained only on earlier outcomes",
+ f"Already in distress, so not scored ({len(inc)}): " + ", ".join(inc) + ".", "## Test on 2013-2022", "The model was chosen using 2000-2010 only. Each year is scored by a model trained only on outcomes known by then.",
  "Ranking score: chance that a country heading into crisis is ranked above one that is not (0.5 = coin toss). Caught and right-when-flagged use the riskiest fifth each year.",
- md(T), "![](6_crisis_backtest.png)", "## Are the percentages right?", md(cal), "## Known cases, scored just before", md(cases), "## Warning signs", md(sig)]) + "\n")
+ md(T), "![](6_crisis_backtest.png)", "## Are the percentages right?", md(cal), "## Known cases, scored just before", md(cases), "## Warning signs (logistic half of the model)", md(sig)]) + "\n")
 print(T.round(2).to_string()); print("clean-history cases", len(K), "positives", int(K.y.sum()), "countries", K[K.y == 1].iso.nunique())
 print(cal.round(3).to_string()); print(cases.to_string()); print(show.to_string()); print("in crisis:", ", ".join(inc)); print(S[S.iso.isin(["BRA", "IND"])].assign(rank=lambda x: x.index + 1).to_string(), len(S)); print(sig.round(2).to_string())
