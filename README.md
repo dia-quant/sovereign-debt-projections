@@ -3,7 +3,7 @@
 Projects general government debt (% of GDP) to 2031 for Ghana, Sri Lanka, Italy, Brazil and India,
 breaks down past changes, stress-tests the outlook and gives tested 80% ranges.
 A second model scores 93 developing countries on the chance of external debt distress within three years.
-Results: [projections](output/results.md) and [crisis model](output/crisis.md).
+Results: [projections](output/results.md) and [crisis model](output/crisis.md). For the interactive dashboard, download `output/dashboard.html` and open it in a browser.
 
 ## Run it
 
@@ -11,6 +11,7 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md).
     .venv/bin/python scripts/fetch.py      # download sources, build data/panel.csv (add --refresh to re-download)
     .venv/bin/python scripts/report.py     # charts, tables, output/results.md
     .venv/bin/python scripts/crisis_report.py   # crisis model backtest, scores, output/crisis.md
+    .venv/bin/python scripts/dashboard.py       # interactive page: output/dashboard.html
     .venv/bin/python -m pytest -q
 
 ## Where things are
@@ -22,6 +23,7 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md).
 - `debtmodel/data.py`: sources and derived ratios.
 - `debtmodel/crisis_data.py`: what counts as a crisis, and the warning signs.
 - `debtmodel/crisis.py`: the crisis model and its backtest.
+- `dashboard/template.html`: the interactive page. Its JavaScript repeats the debt equation in `model.py`, so change both together.
 
 ## Method
 

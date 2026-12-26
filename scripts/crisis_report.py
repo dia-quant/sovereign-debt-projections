@@ -30,7 +30,7 @@ for i, y in [("ARG", 2019), ("ECU", 2019), ("LBN", 2019), ("SUR", 2019), ("GHA",
     q = L[L.year == y].reset_index(drop=True); r = q[q.iso == i].iloc[0]
     cases.append((r.country, y, f"{r.p:.0%}", f"{(q.p > r.p).sum() + 1} of {len(q)}"))
 cases = pd.DataFrame(cases, columns=["country", "scored at end of", "score", "rank"]).set_index("country")
-S, coef = c.score_now(R, YEAR); S.to_csv(OUT / "crisis_scores.csv", index=False, float_format="%.3f")
+S, coef = c.score_now(R, YEAR); S.to_csv(OUT / "crisis_scores.csv", index=False, float_format="%.5f")
 now = P[P.year == YEAR]; inc = now[now.in_crisis].country.sort_values()
 sig = coef.rename(c.FEATURES).sort_values(key=abs, ascending=False).rename_axis("warning sign").to_frame("effect of a one-SD increase (log-odds)")
 
