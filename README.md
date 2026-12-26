@@ -1,7 +1,7 @@
 # Sovereign debt projections and crisis risk
 
-Projects general government debt (% of GDP) to 2031 for Ghana, Sri Lanka, Italy, Brazil and India,
-breaks down past changes, stress-tests the outlook and gives tested 80% ranges.
+Projects general government debt (% of GDP) to 2031 for ten countries (Ghana, Sri Lanka, Italy,
+Brazil, India, Kenya, Egypt, Nigeria, Tunisia and Turkey), breaks down past changes, stress-tests the outlook and gives tested 80% ranges.
 A second model scores 93 developing countries on the chance of external debt distress within three years.
 Results: [projections](output/results.md) and [crisis model](output/crisis.md). For the interactive dashboard, download `output/dashboard.html` and open it in a browser.
 
@@ -31,9 +31,10 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md). 
 
 `i` effective interest rate, `a` foreign-currency share, `e` depreciation, `g` real growth, `p` GDP deflator inflation.
 
-- **Baseline.** Growth, primary balance and interest come from the IMF's October 2026 forecasts; inflation and exchange
-  rates come from the Global Macro Database (release 2026_09), which mostly uses earlier IMF forecasts. For Sri Lanka, which has
-  none there, we use the IMF's consumer price forecast and the exchange rate implied by its forecast of GDP in dollars.
+- **Baseline.** Growth, primary balance and interest come from the IMF's October 2026 forecasts; inflation comes from
+  the Global Macro Database (release 2026_09), which mostly uses earlier IMF forecasts; for Sri Lanka, which has none there, we use the
+  IMF's consumer price forecast. Exchange rates are those implied by the IMF's forecast of GDP in dollars, because the
+  database's own path joins two forecast vintages and jumps in 2028.
   We assume no "other" debt-creating flows, which is the main reason our path can differ from the IMF's.
 - **Stress tests**, from 2027: growth or primary balance one standard deviation (15 years) worse for two years;
   +200bp on new borrowing with 20% of debt repricing a year; a one-off 30% rise in the price of foreign currency;
@@ -42,6 +43,17 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md). 
   2010-2019, for over 180 countries. Errors are scaled by each country's debt level and past volatility, then pooled by
   years ahead. The range is placed around the IMF forecast, not our baseline, because that is what was tested.
   It leans upward because debt usually ended above the forecast (by a median of 10 points of GDP six years out).
+
+### Which countries are included
+
+A country needs complete IMF forecasts and a baseline within 10 points of the IMF's own 2031 debt forecast (a test checks this).
+Left out so far:
+
+- **Argentina and Mozambique**: our baselines end 21 and 16 points below the IMF's, so they would look falsely reassuring.
+- **Bolivia and Pakistan**: the IMF publishes no GDP in dollars after 2026, so there is no exchange-rate path.
+- **Senegal and Ecuador**: no IMF debt forecasts.
+- **South Africa, Mexico, Colombia, Indonesia**: the data is complete, but foreign holdings of local-currency bonds probably inflate the
+  foreign-currency share.
 
 ## Crisis model
 
@@ -80,7 +92,7 @@ Its limits:
 - **Interest is net** of what the government earns on its assets, following the IMF's primary balance. This matters most for
   Brazil, whose gross interest bill is noticeably larger.
 - **Two forecast vintages are mixed** (see Baseline). 2025 figures are still partly estimates.
-- **Foreign-currency share is a proxy**: external public debt over total debt. Zero for Italy. For Brazil and India it
+- **Foreign-currency share is a proxy**: external public debt over total debt. Zero for Italy. For Brazil, India, Turkey and Egypt it
   can include local-currency bonds held abroad.
 - **Exchange rates are yearly averages**, while debt is valued at year-end. The gap lands in "other".
 - **Debt ratios alone do not measure default risk.** See the crisis model.

@@ -38,7 +38,7 @@ for n, t in dict(projections=proj, stress=stress, drivers=drivers, coverage=cove
 
 def save(fig, n): fig.savefig(OUT / n, dpi=200, facecolor="white"); plt.close(fig)
 
-fig, axs = plt.subplots(2, 3, figsize=(12, 7), layout="constrained")
+fig, axs = plt.subplots(3, 4, figsize=(14, 10), layout="constrained")
 for ax, (iso, name) in zip(axs.flat, COUNTRIES.items()):
     r = R[iso]; hist = r["src"].loc[2010:2025].copy(); hist.loc[2025] = r["d0"]
     yrs = [2025, *r["base"].index]; f = lambda v: [r["d0"], *v]
@@ -47,17 +47,17 @@ for ax, (iso, name) in zip(axs.flat, COUNTRIES.items()):
     ax.plot(yrs, f(r["base"]), color=BLUE, lw=2, label="Our baseline")
     ax.plot(yrs, r["src"].loc[yrs], color=ORANGE, lw=2, label="IMF forecast")
     ax.set_title(name); ax.set_ylim(0, 200); ax.set_xticks([2010, 2015, 2020, 2025, 2031]); ax.grid(axis="y", color=GRID, lw=.8)
-axs.flat[-1].axis("off"); axs.flat[-1].legend(*axs.flat[0].get_legend_handles_labels(), loc="center left", frameon=False, fontsize=11)
+[ax.axis("off") for ax in axs.flat[len(COUNTRIES):]]; axs.flat[-2].legend(*axs.flat[0].get_legend_handles_labels(), loc="center left", frameon=False, fontsize=11)
 fig.suptitle("Government debt, % of GDP", x=.01, ha="left", fontsize=14); save(fig, "1_projections.png")
 
 def bars(df, title, fname, labels):
-    fig, axs = plt.subplots(1, 5, figsize=(13, 3.6), sharey=True, sharex=True, layout="constrained")
+    fig, axs = plt.subplots(2, 5, figsize=(13, 6.8), sharey=True, sharex=True, layout="constrained")
     lim = df.abs().to_numpy().max() * 1.35
-    for ax, (n, r) in zip(axs, df.iterrows()):
+    for ax, (n, r) in zip(axs.flat, df.iterrows()):
         ax.barh(range(len(r)), r, height=.5, color=[ORANGE if v > 0 else BLUE for v in r])
         for i, v in enumerate(r): ax.text(v + np.sign(v or 1) * lim * .03, i, f"{v:+.0f}" if abs(v) >= .5 else "0", va="center", ha="left" if v >= 0 else "right", fontsize=9)
         ax.axvline(0, color=MUTE, lw=.8); ax.set_title(n.replace(" (", "\n("), fontsize=10.5); ax.set_xlim(-lim if (df < -.5).any().any() else 0, lim)
-        ax.set_yticks(range(len(r)), labels); ax.invert_yaxis() if ax is axs[0] else None; ax.tick_params(length=0); ax.set_xticks([])
+        ax.set_yticks(range(len(r)), labels); ax.invert_yaxis() if ax is axs.flat[0] else None; ax.tick_params(length=0); ax.set_xticks([])
     fig.suptitle(title, x=.01, ha="left", fontsize=13); save(fig, fname)
 bars(drivers.drop(columns="change"), "What moved debt since 2015 (sum of yearly contributions, points of GDP; orange raised debt, blue lowered it)", "2_drivers.png",
      ["Primary deficit", "Interest", "Growth", "Inflation", "Exchange rate", "Other / unexplained"])

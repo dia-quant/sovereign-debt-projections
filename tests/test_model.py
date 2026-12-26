@@ -76,3 +76,14 @@ def test_drawn_misses_match_the_range(errors):
     assert len(m) == 150 and not m.index.duplicated().any()
     assert (m[6] > q[.9][6]).mean() == pytest.approx(.1, abs=.02) and (m[6] < q[.1][6]).mean() == pytest.approx(.1, abs=.02)
     assert (m[3] > q[.9][3]).mean() == pytest.approx(.1, abs=.05)
+
+def test_baseline_is_close_enough_to_the_imf_to_show(panel):
+    """The rule for adding a country: complete forecasts, and a baseline within 10 points of the IMF's debt in 2031."""
+    from debtmodel.data import COUNTRIES
+    from debtmodel.model import project
+    from debtmodel.scenarios import baseline
+    for iso in COUNTRIES:
+        _, d0, p, a = baseline(panel, iso)
+        imf = panel[(panel.iso == iso) & (panel.year == 2031)].debt.item()
+        assert abs(project(d0, p, a).iloc[-1] - imf) < 10, iso
+        assert p.depreciation.diff().abs().max() < .15, iso     # no joins between forecast vintages

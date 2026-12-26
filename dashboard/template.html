@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sovereign debt explorer</title>
-<meta name="claude:search" content="Interactive government debt dashboard for Ghana, Sri Lanka, Italy, Brazil and India. Change growth, inflation, interest, budget and currency assumptions and watch debt to 2031 move against 150 fine teal lines, each a real past IMF forecast miss. A second view ranks 93 developing countries by chance of external debt distress. White page with banknote inks.">
+<meta name="claude:search" content="Interactive government debt dashboard for ten countries: Ghana, Sri Lanka, Italy, Brazil, India, Kenya, Egypt, Nigeria, Tunisia and Turkey. Change growth, inflation, interest, budget and currency assumptions and watch debt to 2031 move against 150 fine teal lines, each a real past IMF forecast miss. A second view ranks 93 developing countries by chance of external debt distress. White page with banknote inks.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=Instrument+Sans:wght@400;600&display=swap">
 <style>
 /* One job per colour: ink = what happened, teal = past forecast misses, violet = IMF forecast, red = your scenario */
@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit}a{color:inherit}
 :focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 header{border-bottom:1px solid var(--line)}header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px;padding-block:4px}
 header b{font-family:var(--head);font-weight:600;margin-right:auto;padding-block:8px}
-nav{display:flex;flex-wrap:wrap;gap:0 22px}nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:3px solid transparent;color:var(--mute)}nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}nav a:last-child{margin-left:12px}
+nav{display:flex;flex-wrap:wrap;gap:0 22px}nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:3px solid transparent;color:var(--mute)}nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}nav{flex-basis:100%}nav a:last-child{margin-left:auto}#pick{display:none}
 .lead{padding-block:clamp(20px,3vw,36px) 10px}.lead p{margin-top:12px}
 .key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;margin-block:6px}.key i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px}.key i.m{height:8px;background:none!important;border-block:2px solid var(--teal)}
 .plot{position:relative;background:var(--bg)}svg{display:block;width:100%;height:clamp(300px,38vw,440px);touch-action:pan-y}
@@ -46,10 +46,11 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;width:max-content;text-d
 .risk{display:grid;grid-template-columns:34px minmax(110px,220px) minmax(120px,1fr) minmax(0,1.3fr);gap:2px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.risk .r{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}.risk .why{color:var(--mute);font-size:14px;line-height:1.35}.bar{display:flex;align-items:center;gap:9px}.bar i{height:14px;background:var(--ink);flex:none}.bar b{font:600 17px var(--head)}
 [hidden]{display:none!important}
 /* On small screens the chart stays put while the controls scroll beneath it */
+@media(max-width:960px){nav{display:none}#pick{display:block;margin-bottom:8px}}
 @media(max-width:880px) and (min-height:520px){.plot{position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}svg{height:clamp(230px,36vh,320px)}}
-@media(max-width:640px){.risk{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}.risk .why{grid-column:2/-1}nav{gap:0 16px}nav a:last-child{margin-left:0}.row{grid-template-columns:100px minmax(0,1fr)}}
+@media(max-width:640px){.risk{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}.risk .why{grid-column:2/-1}.row{grid-template-columns:100px minmax(0,1fr)}}
 </style></head><body>
-<header><div class="wrap"><b>Sovereign debt explorer</b><nav id="nav" aria-label="Views"></nav></div></header>
+<header><div class="wrap"><b>Sovereign debt explorer</b><nav id="nav" aria-label="Views"></nav><select id="pick" aria-label="Country or view"></select></div></header>
 <main>
 <div id="debt">
  <div class="wrap lead"><h1 id="say" aria-live="polite"></h1><p id="sub"></p></div>
@@ -64,7 +65,7 @@ summary{cursor:pointer;min-height:44px;padding-top:10px;width:max-content;text-d
   <div class="two"><div><h3>What happened, 2015 to 2025</h3><div id="past"></div></div><div><h3>Your scenario, 2026 to 2031</h3><div id="next"></div></div></div></section>
  <section class="wrap"><h2>How to read the teal lines</h2>
   <div class="two"><p>Each line is a real IMF debt forecast from 2010 to 2019, showing how far it missed, scaled to how much this country’s debt usually moves. The 150 drawn stand for all <span id="cnt"></span>. Most rise above the violet forecast because debt usually ended higher than expected. The largest misses run off the top of the chart.</p>
-  <p>Four in five misses end between the two solid lines. Tested on later years, that range held <b id="covAll"></b> of outcomes, but only <b id="covGha"></b> for Ghana and <b id="covLka"></b> for Sri Lanka, so treat it as too narrow for countries prone to crisis. The lines belong to the IMF forecast and don’t move with your scenario.</p></div></section>
+  <p>Four in five misses end between the two solid lines. Tested on later years, that range held <b id="covAll"></b> of outcomes across all countries. <span id="held"></span> The lines belong to the IMF forecast and don’t move with your scenario.</p></div></section>
 </div>
 <div id="crisis" hidden>
  <div class="wrap lead"><h1 id="cSay"></h1><p id="riskIntro"></p></div>
@@ -141,6 +142,7 @@ function bars(id,sum,lim){const N={primary_deficit:'Primary deficit',interest:'I
  $(id).replaceChildren(...Object.keys(N).filter(k=>k in sum).map(k=>{const v=sum[k],w=Math.abs(v)/lim*36,s=v<0?'right':'left',t=el('div',{class:'track'},el('i',{class:v<0?'neg':'',style:`${s}:50%;width:${w}%`}),el('em',{text:sg(v),style:`${s}:calc(${50+w}% + 6px)`}));return el('div',{class:'row'},el('span',{text:N[k]}),t)}))}
 
 function show(){for(const a of $('nav').children){const on=st.v==='crisis'?a.dataset.v==='crisis':a.dataset.c===st.c;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+ $('pick').value=st.v==='crisis'?'crisis':st.c;
  $('debt').hidden=st.v!=='debt';$('crisis').hidden=st.v==='debt';if(st.v==='crisis')return;
  const k=calc(),{c}=k,e=k.mine.debt[5],b=k.base.debt[5],n=c.name;
  $('say').textContent=Math.abs(e-c.d0)<1?`${poss(n)} debt stays near ${Math.round(c.d0)}% of GDP through 2031`:`${poss(n)} debt ${e>c.d0?'rises':'falls'} from ${Math.round(c.d0)}% to ${Math.round(e)}% of GDP by 2031`;
@@ -153,6 +155,7 @@ function show(){for(const a of $('nav').children){const on=st.v==='crisis'?a.dat
  $('facts').replaceChildren(...[['What budget would stop debt rising?',sg(k.hold)+'%',`of GDP before interest payments, in 2031. Your scenario has ${sg(k.p[5].pb)}%.`],
   ['Will debt be higher than today?',pc(c.up)+' chance','that it is higher in 2031 than in 2025, if IMF forecasts miss the way they used to.'],
   ['Is a debt crisis likely?',r?pc(r.p)+' chance':inC?'In distress':'Not scored',r?`of external debt distress starting in 2026–28. That ranks ${r.rank} of ${D.risk.length}, where 1 is riskiest.`:inC?`${n} is already behind on, or rescheduling, its external debt.`:'The crisis model covers developing countries only.']].map(q=>el('div',{},el('dt',{text:q[0]}),el('dd',{class:'v',text:q[1]}),el('dd',{text:q[2]}))));
+ $('held').textContent=`For ${n} it held ${pc(c.held)}${c.held<.6?', so treat it as too narrow here':''}.`;
  $('nums').replaceChildren(el('thead',{},el('tr',{},...['Year','Your scenario','Starting point','IMF forecast','Low end','High end'].map((t,i)=>el('th',{text:t,class:i?'n':''})))),el('tbody',{},...c.imf.map((m,i)=>el('tr',{},...[2026+i,f1(k.mine.debt[i]),f1(k.base.debt[i]),f1(m),f1(c.p10[i]),f1(c.p90[i])].map((t,j)=>el('td',{text:t,class:j?'n':''}))))));
  $('drvTitle').textContent=`What moves ${poss(n)} debt`;const lim=Math.max(...[...Object.values(c.drivers),...Object.values(k.mine.sum)].map(Math.abs));bars('past',c.drivers,lim);bars('next',k.mine.sum,lim);
  back(k);fore(k);tipDraw(k)}
@@ -163,6 +166,7 @@ function risk(){const q=st.q.trim().toLowerCase(),hit=D.risk.filter(r=>r.country
  $('more').hidden=!!q;$('more').textContent=st.all?'Show the top 15':`Show all ${D.risk.length} countries`}
 
 $('nav').append(...Object.entries(D.countries).map(([c,v])=>el('a',{href:'#'+slug(v.name),'data-c':c,text:v.name})),el('a',{href:'#crisis-scores','data-v':'crisis',text:'Crisis scores'}));
+$('pick').append(...Object.entries(D.countries).map(([c,v])=>el('option',{value:c,text:v.name})),el('option',{value:'crisis',text:'Crisis scores, all countries'}));
 $('ctls').append(...C.map(([s,t,a,b,p])=>{const z=-a/(b-a);return el('div',{},el('label',{for:'s-'+s,text:t}),el('output',{id:'o-'+s,for:'s-'+s}),el('div',{class:'rail'},el('i',{style:`left:calc(${z*100}% + ${10-z*22}px)`}),el('input',{type:'range',id:'s-'+s,min:a,max:b,step:p})))}),
  el('div',{},el('label',{for:'stress',text:'Add a shock'}),el('div',{class:'stressbox'},el('select',{id:'stress'},...Object.keys(NAME).map(n=>el('option',{value:n,text:NAME[n]}))),el('button',{type:'button',class:'btn',id:'reset',text:'Reset'})),el('p',{class:'small',id:'stressNote',style:'margin:8px 0 0'})));
 $('cSay').textContent=`${D.risk[0].country}, ${D.risk[1].country} and ${D.risk[2].country} look most at risk of a new debt crisis`;
@@ -172,6 +176,7 @@ const keep=()=>window.claude?.hot?.snapshot?.(()=>st);
 const view=(v,c)=>{st.v=v;if(c)st.c=c;hover=near=null;show()};
 const fromHash=()=>{const h=location.hash.slice(1);if(h==='crisis-scores')return['crisis'];const c=Object.keys(D.countries).find(c=>slug(D.countries[c].name)===h);return c&&['debt',c]};
 $('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();view(a.dataset.v||'debt',a.dataset.c);try{history.replaceState(null,'',a.getAttribute('href'))}catch{}keep()});
+$('pick').addEventListener('change',e=>{const v=e.target.value,c=v!=='crisis'&&v;view(c?'debt':'crisis',c);try{history.replaceState(null,'',c?'#'+slug(D.countries[c].name):'#crisis-scores')}catch{}keep()});
 addEventListener('hashchange',()=>{const h=fromHash();if(h)view(...h)});
 $('ctls').addEventListener('input',e=>{if(e.target.type==='range'){st.adj[e.target.id.slice(2)]=+e.target.value;show();keep()}});
 $('stress').addEventListener('change',e=>{st.stress=e.target.value;show();keep()});
