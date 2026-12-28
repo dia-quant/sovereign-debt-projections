@@ -113,3 +113,9 @@ Its limits:
   Licensed CC BY 4.0.
 
 Projections, ranges and scores are calculated from these sources; neither institution endorses them.
+
+## License
+
+The code is under the [MIT license](LICENSE). The data is not: files in `data/`, and figures built from them, remain under the
+terms of the [IMF](https://www.imf.org/en/about/copyright-and-terms) and the
+[World Bank](https://datacatalog.worldbank.org/search/dataset/0038015/international-debt-statistics) (CC BY 4.0). Credit them if you reuse it.
