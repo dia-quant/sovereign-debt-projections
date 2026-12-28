@@ -49,3 +49,13 @@ def test_reasons_point_the_right_way(panel):
         named = s.iso[s.drivers.str.split(", ").apply(lambda d: text in d)]
         if len(named):
             assert ((now[sign][named] - now[sign].median()) * way > 0).mean() > .8, sign
+
+def test_only_countries_with_readable_names(panel):
+    assert not panel.iso.isin(["SSA", "SSF", "LMY", "EAP"]).any() and panel.country.notna().all()
+    assert not panel.country.str.contains(",").any()
+
+def test_older_debt_series_join_without_a_jump():
+    from debtmodel.crisis_data import fill
+    new = pd.DataFrame({"A": [np.nan, np.nan, 50., 52]}, index=range(2000, 2004)); old = pd.DataFrame({"A": [36., 38, 40, 99]}, index=new.index)
+    assert fill([new, old], link=True).A.tolist() == pytest.approx([45, 47.5, 50, 52])
+    assert fill([new, old]).A.tolist() == [36, 38, 50, 52]

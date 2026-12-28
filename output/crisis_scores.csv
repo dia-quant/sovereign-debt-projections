@@ -1,0 +1,94 @@
+iso,country,p,drivers,missing
+SDN,Sudan,0.63079,"existing arrears, high inflation, weak growth",1
+ARG,Argentina,0.44798,"existing arrears, high inflation, low reserves",0
+BOL,Bolivia,0.30887,"low reserves, weak growth, high inflation",0
+MOZ,Mozambique,0.28151,"existing arrears, past crises, heavy debt service",1
+STP,Sao Tome and Principe,0.25364,"existing arrears, low reserves, weak growth",0
+COG,Republic of the Congo,0.23182,"existing arrears, past crises",1
+CAF,Central African Republic,0.22423,"existing arrears, past crises",1
+GAB,Gabon,0.21982,existing arrears,1
+MDA,Moldova,0.21005,"existing arrears, past crises, current account deficit",0
+TZA,Tanzania,0.19981,"existing arrears, past crises",1
+SLE,Sierra Leone,0.16888,existing arrears,1
+MKD,North Macedonia,0.15288,"existing arrears, past crises",0
+LBR,Liberia,0.14087,"low reserves, existing arrears, high inflation",0
+ECU,Ecuador,0.11710,"low reserves, weak growth, past crises",0
+DMA,Dominica,0.11709,"current account deficit, low reserves",0
+NIC,Nicaragua,0.10647,existing arrears,0
+SRB,Serbia,0.10106,"existing arrears, past crises",0
+BLR,Belarus,0.09260,existing arrears,0
+GRD,Grenada,0.08746,"existing arrears, current account deficit, past crises",0
+GMB,Gambia,0.08173,"existing arrears, high inflation",1
+VCT,St. Vincent and the Grenadines,0.07909,current account deficit,0
+BLZ,Belize,0.07616,"existing arrears, past crises",0
+MDG,Madagascar,0.07458,"existing arrears, high inflation",1
+GIN,Guinea,0.06872,"existing arrears, current account deficit, past crises",1
+TCD,Chad,0.06806,existing arrears,1
+UZB,Uzbekistan,0.06755,"existing arrears, high inflation, heavy debt service",0
+PNG,Papua New Guinea,0.06374,"past crises, heavy debt service",0
+SLV,El Salvador,0.06067,"low reserves, heavy debt service",0
+KAZ,Kazakhstan,0.06018,"high inflation, heavy debt service, past crises",0
+TKM,Turkmenistan,0.05634,none stands out,1
+RWA,Rwanda,0.05589,"low reserves, current account deficit",0
+GEO,Georgia,0.05532,"past crises, low reserves",0
+AGO,Angola,0.05503,"high inflation, low reserves, heavy debt service",0
+MNG,Mongolia,0.05469,"low reserves, high inflation, current account deficit",0
+MNE,Montenegro,0.05340,"low reserves, current account deficit, heavy debt service",0
+KEN,Kenya,0.04959,none stands out,0
+MUS,Mauritius,0.04613,none stands out,0
+TUR,Turkey,0.04437,high inflation,0
+UGA,Uganda,0.04362,none stands out,1
+NER,Niger,0.04319,existing arrears,1
+PAK,Pakistan,0.04096,"low reserves, heavy debt service",0
+EGY,Egypt,0.04015,"high inflation, heavy debt service",0
+GUY,Guyana,0.03964,existing arrears,1
+COM,Comoros,0.03957,"existing arrears, past crises",0
+TUN,Tunisia,0.03769,"low reserves, weak growth",0
+KGZ,Kyrgyzstan,0.03679,"current account deficit, high inflation",0
+COL,Colombia,0.03499,"heavy debt service, weak growth, low reserves",0
+CMR,Cameroon,0.03496,none stands out,1
+JAM,Jamaica,0.03378,"weak growth, heavy debt service",0
+BIH,Bosnia and Herzegovina,0.03331,none stands out,1
+LSO,Lesotho,0.03319,none stands out,1
+LAO,Laos,0.03293,"low reserves, high inflation",0
+BFA,Burkina Faso,0.03266,none stands out,1
+GNB,Guinea-Bissau,0.03166,none stands out,1
+DOM,Dominican Republic,0.03080,none stands out,0
+PRY,Paraguay,0.03032,none stands out,1
+HND,Honduras,0.02993,none stands out,0
+MDV,Maldives,0.02784,low reserves,0
+TGO,Togo,0.02766,past crises,1
+BEN,Benin,0.02763,none stands out,1
+SEN,Senegal,0.02752,heavy debt service,1
+BGD,Bangladesh,0.02664,"high inflation, low reserves",0
+NGA,Nigeria,0.02649,high inflation,0
+CIV,Ivory Coast,0.02591,past crises,1
+XKX,Kosovo,0.02556,current account deficit,3
+ARM,Armenia,0.02341,current account deficit,0
+SWZ,Eswatini,0.02304,none stands out,1
+BTN,Bhutan,0.02041,current account deficit,0
+ZAF,South Africa,0.01987,weak growth,0
+VNM,Vietnam,0.01931,none stands out,0
+BRA,Brazil,0.01839,heavy debt service,0
+MEX,Mexico,0.01732,weak growth,0
+JOR,Jordan,0.01630,none stands out,0
+IDN,Indonesia,0.01506,none stands out,0
+LCA,St. Lucia,0.01407,none stands out,0
+CPV,Cabo Verde,0.01393,none stands out,0
+TJK,Tajikistan,0.01368,heavy debt service,0
+AZE,Azerbaijan,0.01335,none stands out,0
+ALB,Albania,0.01293,none stands out,0
+FJI,Fiji,0.01253,current account deficit,0
+MAR,Morocco,0.01229,none stands out,0
+WSM,Samoa,0.01197,none stands out,0
+PER,Peru,0.01139,none stands out,0
+PHL,Philippines,0.01077,none stands out,0
+GTM,Guatemala,0.00983,none stands out,0
+IND,India,0.00983,none stands out,0
+IRQ,Iraq,0.00974,weak growth,0
+KHM,Cambodia,0.00938,none stands out,0
+SLB,Solomon Islands,0.00894,past crises,0
+DZA,Algeria,0.00779,current account deficit,0
+NPL,Nepal,0.00717,none stands out,0
+THA,Thailand,0.00631,none stands out,0
+CHN,China,0.00610,none stands out,0

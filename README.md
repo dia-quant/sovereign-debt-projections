@@ -37,10 +37,9 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md).
 
 `i` effective interest rate, `a` foreign-currency share, `e` depreciation, `g` real growth, `p` GDP deflator inflation.
 
-- **Baseline.** Growth, primary balance and interest come from the IMF's October 2026 forecasts; inflation comes from
-  the Global Macro Database (release 2026_09), which mostly uses earlier IMF forecasts; for Sri Lanka, which has none there, we use the
-  IMF's consumer price forecast. Exchange rates are those implied by the IMF's forecast of GDP in dollars, because the
-  database's own path joins two forecast vintages and jumps in 2028.
+- **Baseline.** Growth, primary balance and interest come from the IMF's October 2026 forecasts. Inflation (the GDP deflator) and
+  exchange rates are worked out from the IMF's own GDP figures: GDP in national currency is GDP at purchasing power parity times
+  the implied conversion rate, compared with real growth for prices and with GDP in dollars for the exchange rate.
   We assume no "other" debt-creating flows, which is the main reason our path can differ from the IMF's.
 - **Stress tests**, from 2027: growth or primary balance one standard deviation (15 years) worse for two years;
   +200bp on new borrowing with 20% of debt repricing a year; a one-off 30% rise in the price of foreign currency;
@@ -55,7 +54,7 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md).
 A country needs complete IMF forecasts and a baseline within 10 points of the IMF's own 2031 debt forecast (a test checks this).
 Left out so far:
 
-- **Argentina and Mozambique**: our baselines end 21 and 16 points below the IMF's, so they would look falsely reassuring.
+- **Argentina and Mozambique**: our baselines end 24 and 17 points below the IMF's, so they would look falsely reassuring.
 - **Bolivia and Pakistan**: the IMF publishes no GDP in dollars after 2026, so there is no exchange-rate path.
 - **Senegal and Ecuador**: no IMF debt forecasts.
 - **South Africa, Mexico, Colombia, Indonesia**: the data is complete, but foreign holdings of local-currency bonds probably inflate the
@@ -64,21 +63,23 @@ Left out so far:
 ## Crisis model
 
 - **What counts as a crisis.** Unpaid interest and principal on external public debt jumps by at least 3% of that debt in a year,
-  or at least 5% is rescheduled, after three years without either. The Global Macro Database's own crisis marker was not used:
+  or at least 5% is rescheduled, after three years without either. A ready-made list of crisis dates was not used:
   it misses Ghana and Sri Lanka in 2022 and Zambia in 2020.
 - **Model.** The average of a regularised logistic regression and gradient-boosted trees, on 13 warning signs, for countries not
   already in distress. Recent years count more (weight halves every 10 years), because crises were far more common in the 1980s and 1990s.
 - **How it was chosen.** 21 set-ups were compared on 2000-2010 only (the main ones are in `scripts/crisis_select.py`), and the winner was then tested on 2013-2022.
+  After the data moved to IMF and World Bank sources the comparison was rerun, and the choice was kept: its log loss on 2000-2010 is 0.326,
+  against 0.324 for the best option listed in the script.
   US interest rates, creditor mix, reserve losses, currency falls and debt falling due were tried and did not help.
-- **Result on 2013-2022.** Ranking score 0.78 (first version 0.75); log loss about 6% lower; average score 9% against 7% that happened (first version 12%).
+- **Result on 2013-2022.** Ranking score 0.77 (first version 0.75); log loss about 7% lower; average score 9% against 7% that happened (first version 11%).
 
 Its limits:
 
-- **Most ranking power comes from history.** Past crises and existing arrears alone score 0.77, and do as well for countries with
+- **Most ranking power comes from history.** Past crises and existing arrears alone also score 0.77, and do slightly better for countries with
   little history (which rests on only 9 countries). The full model mainly gives more realistic percentages and catches more cases.
-- **It misses first-time crises and false alarms are common.** Flagging the riskiest fifth caught 64% of cases; about 1 in 4 flags were right.
+- **It misses first-time crises and false alarms are common.** Flagging the riskiest fifth caught 62% of cases; about 1 in 4 flags were right.
   Lebanon (end of 2019) and Ghana (end of 2021) ranked mid-table just before defaulting.
-- **Middling scores still run high.** Scores of 5-20% came true less often than stated.
+- **Middling scores still run high.** Scores of 5-10% and 20-40% came true less often than stated.
 - **Some fitted weights are counterintuitive** (external debt/GDP and rising government debt slightly lower the logistic score), a sign
   of overlapping signs and few crises. They are left out of the listed reasons.
 - **The label is about foreign creditors.** It caught 18 of 26 well-known defaults we listed. It misses bond swaps without missed
@@ -97,7 +98,7 @@ Its limits:
 - **"Actual" debt is today's revised figure.** Editions for 2014 and from 2020 on could not be downloaded.
 - **Interest is net** of what the government earns on its assets, following the IMF's primary balance. This matters most for
   Brazil, whose gross interest bill is noticeably larger.
-- **Two forecast vintages are mixed** (see Baseline). 2025 figures are still partly estimates.
+- **2025 figures are still partly estimates.**
 - **Foreign-currency share is a proxy**: external public debt over total debt. Zero for Italy. For Brazil, India, Turkey and Egypt it
   can include local-currency bonds held abroad.
 - **Exchange rates are yearly averages**, while debt is valued at year-end. The gap lands in "other".
@@ -105,7 +106,10 @@ Its limits:
 
 ## Sources
 
-- Müller, Xu, Lehbib and Chen (2025), *The Global Macro Database*, NBER WP 33714, release 2026_09. Check its terms before redistributing data.
-- IMF DataMapper: Fiscal Monitor (debt, overall and primary balance); World Economic Outlook, October 2026 (growth, prices, GDP in dollars).
+- IMF DataMapper: Fiscal Monitor (debt, overall and primary balance); World Economic Outlook, October 2026 (growth, consumer prices, GDP in dollars and at
+  purchasing power parity, current account, debt); Historical Public Debt, Global Debt and Public Finances in Modern History (older debt and budgets).
 - IMF World Economic Outlook archived databases, 2010-2019 (past forecasts).
-- World Bank World Development Indicators and International Debt Statistics (external debt, arrears, rescheduling, reserves).
+- World Bank World Development Indicators and International Debt Statistics (external debt, arrears, rescheduling, reserves, exports, GDP).
+  Licensed CC BY 4.0.
+
+Projections, ranges and scores are calculated from these sources; neither institution endorses them.

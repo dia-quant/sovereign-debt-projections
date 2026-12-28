@@ -1,0 +1,21 @@
+group,unseen countries,later years
+All,0.799,0.750
+1 years ahead,0.801,0.791
+2 years ahead,0.804,0.728
+3 years ahead,0.799,0.718
+4 years ahead,0.796,0.734
+5 years ahead,0.798,0.760
+6 years ahead,0.799,0.761
+Debt under 40,0.820,0.775
+Debt 40-80,0.790,0.729
+Debt over 80,0.777,0.742
+Brazil,0.926,0.914
+Egypt,0.981,0.943
+Ghana,0.685,0.457
+India,0.870,0.714
+Italy,0.963,0.943
+Kenya,0.963,0.714
+Nigeria,0.963,0.943
+Sri Lanka,0.467,0.414
+Tunisia,0.926,0.857
+Turkey,0.944,0.886
