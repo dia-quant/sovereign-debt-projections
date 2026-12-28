@@ -1,86 +1,96 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sovereign debt explorer</title>
-<meta name="claude:search" content="Interactive government debt dashboard for ten countries: Ghana, Sri Lanka, Italy, Brazil, India, Kenya, Egypt, Nigeria, Tunisia and Turkey. Change growth, inflation, interest, budget and currency assumptions and watch debt to 2031 move against 150 fine teal lines, each a real past IMF forecast miss. A second view ranks 93 developing countries by chance of external debt distress. White page with banknote inks.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:wght@500;600&family=Instrument+Sans:wght@400;600&display=swap">
+<meta name="description" content="Test your own view of government debt to 2031 in ten countries, and see which of 93 developing countries look most at risk of a debt crisis.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* One job per colour: ink = what happened, teal = past forecast misses, violet = IMF forecast, red = your scenario */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1c19);--ink:light-dark(#16302b,#e6efeb);--mute:light-dark(#52665f,#9fb3ac);--line:light-dark(#d5dfdd,#2a3b37);--tint:light-dark(#e6eef0,#172824);--teal:light-dark(#0a9483,#12a08c);--violet:light-dark(#4a3fb5,#9a86f5);--red:light-dark(#c2272d,#f0605e);--head:Besley,Rockwell,Georgia,serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* One ink on one paper, like a printed plate. Line style, not colour, tells the series apart. */
+:root{color-scheme:light;--paper:#e8dfd1;--ink:#272bbf;--soft:#5456bd;--hair:#aaa6c9;--dot:#9a98c9;--faint:#d0c9cb;--mono:"Geist Mono",ui-monospace,Menlo,monospace;--g:clamp(16px,3vw,36px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(4vw,16px)}
-h1,h2,h3{font-family:var(--head);font-weight:600;margin:0}h1{font-size:clamp(28px,4vw,46px);line-height:1.12;max-width:26ch;text-wrap:balance}h2{font-size:clamp(22px,2.4vw,29px);line-height:1.2;margin-bottom:8px}h3{font-size:17px;margin-bottom:8px}
-p{margin:0 0 12px;max-width:68ch}.small{font-size:14px;color:var(--mute);line-height:1.5}
-button,input,select{font:inherit;color:inherit}a{color:inherit}
-:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
-header{border-bottom:1px solid var(--line)}header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 26px;padding-block:4px}
-header b{font-family:var(--head);font-weight:600;margin-right:auto;padding-block:8px}
-nav{display:flex;flex-wrap:wrap;gap:0 22px}nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:3px solid transparent;color:var(--mute)}nav a:hover{color:var(--ink)}nav a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}nav{flex-basis:100%}nav a:last-child{margin-left:auto}#pick{display:none}
-.lead{padding-block:clamp(20px,3vw,36px) 10px}.lead p{margin-top:12px}
-.key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;margin-block:6px}.key i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px}.key i.m{height:8px;background:none!important;border-block:2px solid var(--teal)}
-.plot{position:relative;background:var(--bg)}svg{display:block;width:100%;height:clamp(300px,38vw,440px);touch-action:pan-y}
-svg text{font-size:13px;fill:var(--mute)}svg .big{font:600 22px var(--head);fill:var(--ink)}
-.miss path{fill:none;stroke:var(--teal);stroke-width:.8;opacity:.55}
-#tip{position:absolute;top:6px;pointer-events:none;background:var(--bg);border:1px solid var(--mute);padding:8px 12px;font-size:14px;line-height:1.5;max-width:260px}#tip b{display:inline-block;min-width:42px}#tip i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:8px}
-.panel{background:var(--tint);margin-top:14px}.panel .wrap{padding-block:20px 22px}
-.ctls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 44px}
-@media(max-width:880px){.ctls{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}}@media(max-width:480px){.ctls{grid-template-columns:minmax(0,1fr)}}
-label{display:block;font-size:15px;color:var(--mute)}output{display:block;font:600 21px/1.3 var(--head);color:var(--ink)}output.on{color:var(--red)}output small{font:400 14px "Instrument Sans",system-ui,sans-serif;color:var(--mute);margin-left:6px}
-.rail{position:relative}.rail::before{content:"";position:absolute;top:21px;left:0;right:0;height:2px;background:var(--ink);opacity:.45}.rail i{position:absolute;top:14px;width:2px;height:16px;background:var(--ink)}
-input[type=range]{position:relative;display:block;width:100%;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:grab}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--red);border:3px solid var(--tint)}input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--red);border:3px solid var(--tint)}
-input[type=range]:disabled{opacity:.35;cursor:default}
-select,input[type=search]{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1px solid var(--mute);border-radius:0;background:var(--bg);color:var(--ink)}
-.btn{min-height:44px;padding:6px 18px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}.stressbox .btn{flex:none}.btn:hover{background:var(--ink);color:var(--bg)}.btn:disabled{opacity:.4;pointer-events:none}
-.stressbox{display:flex;gap:10px;margin-top:4px}
-section{padding-block:clamp(28px,4vw,52px) 0}section:last-of-type{padding-bottom:48px}
-dl{margin:0}dl div{display:grid;grid-template-columns:minmax(0,2fr) 170px minmax(0,3fr);gap:4px 28px;padding-block:14px;border-top:1px solid var(--line);align-items:baseline}dt{font-weight:600}dd{margin:0}dd.v{font:600 24px/1.2 var(--head)}
-@media(max-width:640px){dl div{grid-template-columns:minmax(0,1fr)}}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:30px 60px;margin-top:18px}
-.row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:center;min-height:32px;font-size:15px}
-.track{position:relative;height:16px}.track i{position:absolute;top:0;bottom:0;background:var(--ink)}.track i.neg{opacity:.38}.track em{position:absolute;top:-4px;font-style:normal;font-size:14px;font-variant-numeric:tabular-nums}.track::after{content:"";position:absolute;top:-8px;bottom:-8px;left:50%;border-left:1px solid var(--mute)}
-table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line)}th{font-weight:600;font-size:14px;vertical-align:bottom}.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
-summary{cursor:pointer;min-height:44px;padding-top:10px;width:max-content;text-decoration:underline;text-underline-offset:3px}
-.tools{display:flex;flex-wrap:wrap;gap:12px;margin-block:18px}.tools input{flex:0 1 320px}
-.risk{display:grid;grid-template-columns:34px minmax(110px,220px) minmax(120px,1fr) minmax(0,1.3fr);gap:2px 16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.risk .r{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}.risk .why{color:var(--mute);font-size:14px;line-height:1.35}.bar{display:flex;align-items:center;gap:9px}.bar i{height:14px;background:var(--ink);flex:none}.bar b{font:600 17px var(--head)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.45 "Inter Tight",Helvetica,Arial,sans-serif;overflow-x:clip}
+.sheet{max-width:1320px;margin-inline:auto;padding-inline:var(--g)}
+h1,h2{font-weight:500;margin:0;letter-spacing:-.045em}h1{font-size:clamp(46px,8vw,104px);line-height:.93}h2{font-size:clamp(28px,3vw,40px);line-height:1.05}
+p{margin:0;max-width:62ch}.m{font:400 13px/1.45 var(--mono)}.soft{color:var(--soft)}
+button,input,select{font:inherit;color:inherit;border-radius:0}a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
-/* On small screens the chart stays put while the controls scroll beneath it */
-@media(max-width:960px){nav{display:none}#pick{display:block;margin-bottom:8px}}
-@media(max-width:880px) and (min-height:520px){.plot{position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}svg{height:clamp(230px,36vh,320px)}}
-@media(max-width:640px){.risk{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}.risk .why{grid-column:2/-1}.row{grid-template-columns:100px minmax(0,1fr)}}
-</style></head><body>
-<header><div class="wrap"><b>Sovereign debt explorer</b><nav id="nav" aria-label="Views"></nav><select id="pick" aria-label="Country or view"></select></div></header>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:14px;border-bottom:1.5px solid}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:19px;letter-spacing:-.02em;margin-right:auto}.brand svg{width:22px;height:20px}
+nav{display:flex;border-bottom:1px solid}nav a{flex:1 1 auto;text-align:center;padding:11px 8px;text-decoration:none;font-size:15px;border-left:1px solid var(--hair)}nav a:first-child{border:0}nav a:hover{text-decoration:underline}nav a[aria-current]{background:var(--ink);color:var(--paper)}
+.pickbox{display:none;padding-block:12px;border-bottom:1px solid}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,350px);gap:20px 48px;padding-block:clamp(20px,2.6vw,34px)}
+.intro{display:flex;flex-wrap:wrap;gap:18px 44px;margin-top:22px}.hero p{flex:1 1 300px;max-width:46ch;font-size:17px;line-height:1.4}
+.key{display:grid;gap:7px;align-content:start;flex:0 0 220px}.key span{display:flex;align-items:center;gap:12px}.key svg{flex:none;width:44px;height:9px}
+#gauge{width:100%;height:290px;display:block}
+svg text{fill:var(--ink);font:400 13px var(--mono)}svg text.s{fill:var(--soft)}svg text.big{font:500 24px "Inter Tight",sans-serif;letter-spacing:-.04em}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid;margin:0}
+.strip div{padding:13px 16px 16px;border-left:1px solid;display:flex;flex-direction:column}.strip div:first-child{border-left:0;padding-left:0}.strip div:last-child{background:var(--ink);color:var(--paper);border:0;margin-right:calc(var(--g)*-1)}
+dt{font-size:15px;line-height:1.3}dd{margin:0}dd.v{font-weight:500;font-size:clamp(32px,3.7vw,50px);line-height:1.1;letter-spacing:-.05em;margin-block:8px 6px;white-space:nowrap}dd.t{font-size:14px;line-height:1.35}
+section{padding-block:16px clamp(24px,3vw,38px);border-bottom:1px solid}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px;margin-bottom:12px}.head+p{margin:-4px 0 14px}
+.plot{position:relative;background:var(--paper)}#chart{display:block;width:100%;height:clamp(300px,36vw,430px);touch-action:pan-y}
+.tip{position:absolute;top:6px;pointer-events:none;background:var(--ink);color:var(--paper);padding:9px 12px;font:400 13px/1.5 var(--mono);max-width:270px;z-index:2}.tip p{font:400 14px/1.35 "Inter Tight",sans-serif;margin-top:5px}
+.ctls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid;margin-top:10px}
+.ctls>div{padding:12px 20px 8px;border-left:1px solid var(--hair);border-bottom:1px solid var(--hair)}.ctls>div:nth-child(3n+1){border-left:0;padding-left:0}.ctls>div:nth-child(3n){padding-right:0}.ctls>div:nth-child(n+4){border-bottom:0}
+label{display:block;font-size:15px}output{display:block;font-weight:500;font-size:28px;line-height:1.2;letter-spacing:-.04em}output small{font:400 13px var(--mono);letter-spacing:0;margin-left:8px;color:var(--soft)}
+.rail{position:relative;height:44px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px calc((100% - 1px)/20)) 0 26px/100% 7px no-repeat}
+.rail::before{content:"";position:absolute;inset:22px 0 auto;border-top:1.5px solid}.rail i{position:absolute;top:12px;height:21px;border-left:1.5px dashed}
+input[type=range]{position:relative;display:block;width:100%;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:grab}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--paper);border:3px solid var(--ink)}input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--paper);border:3px solid var(--ink);border-radius:0}
+input[type=range]:active::-webkit-slider-thumb{background:var(--ink)}input[type=range]:disabled{opacity:.3;cursor:default}
+select,input[type=search]{width:100%;min-height:44px;font-size:16px;padding:6px 10px;border:1px solid;background:var(--paper)}input::placeholder{color:var(--soft);opacity:1}
+.btn{min-height:44px;padding:6px 18px;border:1px solid;background:none;cursor:pointer;white-space:nowrap}.btn:hover{background:var(--ink);color:var(--paper)}.btn:disabled{opacity:.4;pointer-events:none}
+.line{display:flex;gap:10px;margin-top:8px}
+summary{cursor:pointer;padding-block:11px;width:max-content;text-decoration:underline;text-underline-offset:3px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;text-align:left;vertical-align:bottom;border-bottom:1.5px solid}td{border-bottom:1px solid var(--hair);vertical-align:top}th,td{padding:7px 16px 7px 0}.n{text-align:right}td.n,td.r{font:400 14px/1.6 var(--mono)}
+#map{display:block;width:100%;cursor:pointer;touch-action:pan-y}#map .halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.mapkey{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:8px}.mapkey span{display:inline-flex;align-items:center;gap:9px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid}.two>section{border:0}.two>section+section{border-left:1px solid;padding-left:clamp(16px,2.4vw,30px)}.two>section:first-child{padding-right:clamp(16px,2.4vw,30px)}
+#bars{display:block;width:100%;height:380px}
+.trust{display:grid;grid-template-columns:minmax(180px,250px) minmax(0,1fr);gap:18px 26px;align-items:center}.trust svg{width:100%;display:block}.two p{margin-top:12px;font-size:15px}
+.tools{display:flex;gap:10px;margin-block:4px 14px}.tools input{max-width:320px}.tools .btn{flex:none}
+#reg td:nth-child(2){font-weight:500}#reg tr[data-go]{cursor:pointer}#reg tr[data-go]:hover{background:var(--faint)}
+td .bar{display:inline-block;height:9px;background:var(--ink);margin-left:12px;vertical-align:middle}
+footer{padding-block:16px 40px}footer p{max-width:100ch}
+@media(max-width:960px){nav{display:none}.pickbox{display:block}.hero{grid-template-columns:minmax(0,1fr) 220px;gap:20px 24px}.ctls{grid-template-columns:repeat(2,minmax(0,1fr))}.ctls>div:nth-child(n){border-left:1px solid var(--hair);border-bottom:1px solid var(--hair);padding-inline:16px}.ctls>div:nth-child(odd){border-left:0;padding-left:0}.ctls>div:nth-child(even){padding-right:0}.ctls>div:nth-child(n+5){border-bottom:0}
+ .two{grid-template-columns:minmax(0,1fr)}.two>section:nth-child(n){padding-inline:0}.two>section+section{border:0;border-top:1px solid}}
+@media(max-width:960px) and (min-height:520px){.plot{position:sticky;top:0;z-index:3;border-bottom:1px solid}#chart{height:clamp(230px,36vh,320px)}}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}#gauge{height:210px}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div:nth-child(3){border-left:0;padding-left:0}.strip div:nth-child(-n+2){border-bottom:1px solid}.strip div:last-child{border-left:0}
+ .ctls{grid-template-columns:minmax(0,1fr)}.ctls>div:nth-child(n){border-left:0;padding-inline:0;border-bottom:1px solid var(--hair)}.ctls>div:last-child{border:0}.trust{grid-template-columns:minmax(0,1fr)}.trust svg{max-width:260px}
+ #reg thead{display:none}#reg tr{display:grid;grid-template-columns:34px 1fr auto;border-bottom:1px solid var(--hair);padding-block:8px}#reg td{border:0;padding:0}#reg td:nth-child(4){grid-column:2/-1;font-size:14px;color:var(--soft)}td .bar{display:none}}
+</style></head><body><div class="sheet">
+<header><div class="brand"><svg viewBox="0 0 22 20" aria-hidden="true"><path d="M0 12h4v8H0zM6 7h4v13H6zM12 3h4v17h-4zM18 0h4v20h-4z" fill="currentColor"/></svg>Sovereign debt explorer</div><span class="m">IMF forecasts, October 2026</span></header>
+<nav id="nav" aria-label="Country"></nav>
+<div class="pickbox"><select id="pick" aria-label="Country"></select></div>
 <main>
-<div id="debt">
- <div class="wrap lead"><h1 id="say" aria-live="polite"></h1><p id="sub"></p></div>
- <div class="wrap"><div class="key" id="key"></div></div>
- <div class="stage">
-  <div class="plot"><div class="wrap" style="position:relative"><svg id="chart" tabindex="0" role="img" aria-label="Government debt as a share of GDP. Use the left and right arrow keys to read each year; the same numbers are in the table below."></svg><div id="tip" hidden></div></div></div>
-  <form class="panel" id="form"><div class="wrap"><div class="ctls" id="ctls"></div></div></form>
- </div>
- <section class="wrap"><h2 id="qTitle"></h2><dl id="facts"></dl>
-  <details><summary>Show the numbers</summary><div class="scroll"><table id="nums"></table></div></details></section>
- <section class="wrap"><h2 id="drvTitle"></h2><p>Points of GDP. Bars to the right add to debt; paler bars to the left reduce it.</p>
-  <div class="two"><div><h3>What happened, 2015 to 2025</h3><div id="past"></div></div><div><h3>Your scenario, 2026 to 2031</h3><div id="next"></div></div></div></section>
- <section class="wrap"><h2>How to read the teal lines</h2>
-  <div class="two"><p>Each line is a real IMF debt forecast from 2010 to 2019, showing how far it missed, scaled to how much this country’s debt usually moves. The 150 drawn stand for all <span id="cnt"></span>. Most rise above the violet forecast because debt usually ended higher than expected. The largest misses run off the top of the chart.</p>
-  <p>Four in five misses end between the two solid lines. Tested on later years, that range held <b id="covAll"></b> of outcomes across all countries. <span id="held"></span> The lines belong to the IMF forecast and don’t move with your scenario.</p></div></section>
-</div>
-<div id="crisis" hidden>
- <div class="wrap lead"><h1 id="cSay"></h1><p id="riskIntro"></p></div>
- <div class="wrap"><div class="tools"><input type="search" id="find" placeholder="Search for a country" aria-label="Search for a country"><button type="button" class="btn" id="more"></button></div>
- <div id="risk"></div><p id="none" hidden></p></div>
- <section class="wrap"><h2>Already in distress, so not scored</h2><p id="inc"></p></section>
- <section class="wrap"><h2>How far to trust the scores</h2>
-  <div class="two"><p>Tested on 2013&ndash;2022, flagging the riskiest fifth of countries each year caught <b id="hit"></b> of crises, and about <b id="right"></b> of flags were right. Most of the ranking comes from past crises and existing arrears.</p>
-  <p>The scores miss first-time crises: just before defaulting, Lebanon scored <b id="lbn"></b> and Ghana <b id="gha"></b>. A score is a statistical signal, not a rating.</p></div></section>
-</div>
-<section class="wrap"><p class="small">Sources: IMF World Economic Outlook and Fiscal Monitor, October 2026, and archived forecasts 2010&ndash;2019; World Bank International Debt Statistics; Global Macro Database (M&uuml;ller, Xu, Lehbib and Chen, 2025). Some 2025 figures are estimates. Debt is general government gross debt. The scenario leaves out debt from other sources, such as bank bailouts.</p></section>
+<div class="hero"><div><h1 id="say"></h1><div class="intro"><p id="sub" aria-live="polite"></p><div class="key m" id="key"></div></div></div>
+ <svg id="gauge" role="img"></svg></div>
+<dl class="strip" id="facts"></dl>
+<section><div class="head"><h2>Test your own view</h2><span class="m soft">Debt, % of GDP</span></div>
+ <div class="plot"><svg id="chart" tabindex="0" role="img" aria-label="Government debt as a share of GDP. Use the left and right arrow keys to read each year; the same numbers are in the table below."></svg><div id="tip" class="tip" hidden></div></div>
+ <form class="ctls" id="ctls"></form>
+ <details><summary>Show the numbers</summary><div class="scroll"><table id="nums"></table></div></details></section>
+<section><div class="head"><h2>Where the next debt crisis could start</h2><span class="m soft">Equal Earth projection</span></div>
+ <p id="riskIntro"></p>
+ <div class="plot" style="position:relative;border:0;z-index:0"><svg id="map" role="img" aria-label="World map of dots. Larger dots mean a higher chance of new debt distress. The same scores are in the table at the end of the page."></svg><div id="mtip" class="tip" hidden></div></div>
+ <div class="mapkey m" id="mapkey"></div></section>
+<div class="two">
+ <section><div class="head"><h2 id="drvTitle"></h2><span class="m soft">Points of GDP</span></div><div class="mapkey m" id="barkey"></div><svg id="bars" role="img"></svg><p>Bars above the line add to debt. Bars below it reduce debt.</p></section>
+ <section><div class="head"><h2>How often it was right</h2><span class="m soft">Full circle = 100%</span></div>
+  <div class="trust"><svg id="dial" viewBox="0 0 240 240" role="img" aria-label="The test results in the table beside this chart, drawn as arcs"></svg><table id="tests"></table></div>
+  <p>Each thin line on the debt chart is a real IMF forecast from 2010 to 2019, showing how far it missed, scaled to how much this country’s debt usually moves. The 150 drawn stand for all <span id="cnt"></span>. Four in five end inside the marked range. <span id="held"></span></p>
+  <p>The crisis scores miss first-time crises: just before defaulting, Lebanon scored <span id="lbn"></span> and Ghana <span id="gha"></span>. A score is a statistical signal, not a rating.</p></section></div>
+<section id="crisis-scores"><div class="head"><h2>Crisis scores</h2><span class="m soft">Chance of new distress, 2026–28</span></div>
+ <div class="tools"><input type="search" id="find" placeholder="Search for a country" aria-label="Search for a country"><button type="button" class="btn" id="more"></button></div>
+ <table id="reg"><thead><tr><th>Rank</th><th>Country</th><th>Chance</th><th>Main reasons</th></tr></thead><tbody id="risk"></tbody></table>
+ <p id="none" style="margin-top:14px"></p></section>
 </main>
+<footer><p class="m soft">Sources: IMF World Economic Outlook and Fiscal Monitor, October 2026, and archived forecasts 2010&ndash;2019; World Bank International Debt Statistics; Global Macro Database (M&uuml;ller, Xu, Lehbib and Chen, 2025); map from Natural Earth. Some 2025 figures are estimates. Debt is general government gross debt. The scenario leaves out debt from other sources, such as bank bailouts.</p></footer>
+</div>
 <script type="application/json" id="data">/*DATA*/</script>
 <script>{
-const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',INK='var(--ink)',PAPER='var(--paper)';
 const f1=v=>(v<-.049?'−':'')+Math.abs(v).toFixed(1),sg=v=>(Math.abs(v)<.05?'':v>0?'+':'−')+Math.abs(v).toFixed(1),pc=v=>Math.round(v*100)+'%',mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x==='text'?e.textContent=a[x]:x==='style'?e.style.cssText=a[x]:e.setAttribute(x,a[x]);e.append(...k);return e};
 const sv=(t,a={},txt)=>{const e=document.createElementNS(NS,t);for(const x in a)e.setAttribute(x,a[x]);if(txt!=null)e.textContent=txt;return e};
@@ -90,108 +100,142 @@ const C=[['growth','Growth, average a year',-4,4,.25,p=>f1(100*mean(p.map(r=>r.g
  ['fx','Price of foreign currency in 2027',0,60,5,p=>sg(100*p[1].dep)+'%']];
 const NAME={'None':'No shock','Growth':'Growth slump','Primary balance':'Budget slips','Interest rate':'Borrowing costs rise','Currency':'Currency falls','Combined (half size)':'All four at half size'};
 const NOTE={'None':'','Growth':'Growth drops by one standard deviation in 2027 and 2028.','Primary balance':'The budget worsens by one standard deviation in 2027 and 2028.','Interest rate':'New borrowing costs 2 points more from 2027; a fifth of the debt reprices each year.','Currency':'Foreign currency costs 30% more from 2027.','Combined (half size)':'All four shocks together, each at half size.'};
-const Q=[.1,.9],YR=[2026,2027,2028,2029,2030,2031],zero=()=>({growth:0,deflator:0,eff_rate:0,pb:0,fx:0}),slug=n=>n.toLowerCase().replace(/ /g,'-'),poss=n=>n+'’s';
-let st={v:'debt',c:'GHA',stress:'None',adj:zero(),q:'',all:false},hover=null,near=null,G=null;
+const YR=[2026,2027,2028,2029,2030,2031],zero=()=>({growth:0,deflator:0,eff_rate:0,pb:0,fx:0}),slug=n=>n.toLowerCase().replace(/ /g,'-'),poss=n=>n+'’s';
+const DASH={mine:'',imf:'7 5',start:'1.5 4'};
+let st={c:'GHA',stress:'None',adj:zero(),q:'',all:false},hover=null,near=null,G=null;
 
 function path(c,name,adj){return D.countries[c].paths[name].map((r,i)=>({growth:r[0]+adj.growth/100,deflator:r[1]+adj.deflator/100,dep:(1+r[2])*(1+(i===1?adj.fx/100:0))-1,rate:r[3]+adj.eff_rate/100,pb:r[4]+adj.pb}))}
 // Same law of motion as debtmodel/model.py
 function run(c,p){const a=D.countries[c].fx_share;let d=D.countries[c].d0;const sum={primary_deficit:0,interest:0,growth:0,inflation:0,exchange_rate:0};
  const debt=p.map(r=>{const n=(1+r.growth)*(1+r.deflator),o=d;sum.primary_deficit-=r.pb;sum.interest+=o*r.rate/n;sum.growth-=o*r.growth/(1+r.growth);sum.inflation-=o*r.deflator/n;sum.exchange_rate+=o*(1+r.rate)*a*r.dep/n;return d=o*(1+r.rate)*(1+a*r.dep)/n-r.pb});return{debt,sum}}
 window.debtModel={path,run,zero,D};
-
 function calc(){const c=D.countries[st.c],p=path(st.c,st.stress,st.adj),p0=path(st.c,'None',zero()),mine=run(st.c,p),base=run(st.c,p0),l=p[5];
  return{c,p,p0,mine,base,hold:mine.debt[4]*((1+l.rate)*(1+c.fx_share*l.dep)/((1+l.growth)*(1+l.deflator))-1),changed:st.stress!=='None'||Object.values(st.adj).some(v=>v)}}
 
-const svg=$('chart'),gBack=sv('g'),gMiss=sv('g',{class:'miss'}),gFore=sv('g'),gHover=sv('g'),clip=sv('clipPath',{id:'cp'}),cr=sv('rect',{x:0,y:0,width:0,height:0});
+/* Dimensioned drawing: debt measured against one year of GDP */
+function gauge(k){const s=$('gauge'),W=s.clientWidth,H=s.clientHeight,a=k.c.d0,b=k.mine.debt[5],top=Math.max(125,a*1.12,b*1.12),B=H-26,y=v=>B-Math.max(v,0)/top*(B-8),w=Math.min(76,W*.24),x1=W*.17,x2=W*.56;if(!W)return;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('aria-label',`Debt of ${Math.round(a)}% of GDP in 2025 and ${Math.round(b)}% in 2031, drawn against one year of GDP`);s.replaceChildren();
+ const l=(x,y1,X,Y,o={})=>s.append(sv('line',{x1:x,y1,x2:X,y2:Y,stroke:INK,'stroke-width':1,...o}));
+ const pat=sv('pattern',{id:'hatch',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});pat.append(sv('line',{x1:0,y1:0,x2:0,y2:6,stroke:INK,'stroke-width':1.1}));s.append(pat);
+ for(const[x,v,t,f]of[[x1,a,'2025','none'],[x2,b,'2031','url(#hatch)']]){s.append(sv('rect',{x,y:y(v),width:w,height:B-y(v),fill:f,stroke:INK,'stroke-width':1.75}),sv('text',{x:x+w/2,y:H-7,'text-anchor':'middle'},t));
+  const X=x+w+13;l(X,y(v),X,B);l(X-5,y(v),X+5,y(v));l(X-5,B,X+5,B);s.append(sv('text',{x:X+8,y:(y(v)+B)/2+4},Math.round(v)+'%'))}
+ l(0,y(100),W,y(100),{'stroke-dasharray':'14 4 2 4'});s.append(sv('text',{x:0,y:y(100)-7,style:'paint-order:stroke;stroke:var(--paper);stroke-width:5px'},'One year of GDP'));l(0,B,W,B)}
+
+const svg=$('chart'),gBack=sv('g'),gMiss=sv('g',{'stroke-width':.7,stroke:INK,fill:'none',opacity:.36}),gFore=sv('g'),gHover=sv('g'),clip=sv('clipPath',{id:'cp'}),cr=sv('rect',{x:0,y:0,width:0,height:0});
 clip.append(cr);svg.append(clip,gBack,gMiss,gFore,gHover);gMiss.setAttribute('clip-path','url(#cp)');
 const lnOf=(x,y)=>q=>'M'+q.map(v=>x(v[0]).toFixed(1)+','+y(v[1]).toFixed(1)).join('L'),fut=(c,v)=>[[2025,c.d0],...YR.map((t,i)=>[t,v[i]])];
-
-// Axes, past and forecast misses: redrawn only when the country, size or scale changes
+// Axes and forecast misses: redrawn only when the country, size or scale changes
 function back(k){const{c}=k,W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
- const L=36,R=W<560?62:84,T=16,B=28,Y0=W<560?2015:2010,hist=c.hist.filter(h=>h[0]>=Y0);
+ const L=0,R=W<560?92:120,T=22,B=28,Y0=W<560?2015:2010,hist=c.hist.filter(h=>h[0]>=Y0);
  const hi=Math.max(...hist.map(h=>h[1]),c.p90[5]*1.12,...k.mine.debt)*1.02,step=hi>400?100:hi>130?50:hi>60?25:20,top=Math.ceil(hi/step)*step,id=[st.c,W,H,top].join();
  if(G&&G.id===id)return;
  const x=y=>L+(y-Y0)/(2031-Y0)*(W-L-R),y=v=>T+(1-v/top)*(H-T-B),ln=lnOf(x,y);G={id,x,y,ln,L,R,T,B,W,H,Y0,top};
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);gBack.replaceChildren();gMiss.replaceChildren();
- for(let v=0;v<=top;v+=step)gBack.append(sv('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--line)'}),sv('text',{x:L-8,y:y(v)+4,'text-anchor':'end'},v));
- for(const t of [2010,2015,2020,2025,2031])if(t>=Y0)gBack.append(sv('text',{x:x(t),y:H-6,'text-anchor':'middle'},t));
+ for(let v=0;v<=top;v+=step)gBack.append(sv('line',{x1:L,x2:W,y1:y(v),y2:y(v),stroke:v?'var(--hair)':INK,'stroke-width':v?.8:1.5}),sv('text',{x:W,y:y(v)-5,'text-anchor':'end',class:'s'},v+'%'));
+ for(const t of [2010,2015,2020,2025,2031])if(t>=Y0)gBack.append(sv('text',{x:x(t),y:H-7,'text-anchor':t===Y0?'start':'middle'},t));
+ gBack.append(sv('line',{x1:x(2025),x2:x(2025),y1:T,y2:H-B,stroke:INK,'stroke-width':.8,'stroke-dasharray':'14 4 2 4'}),sv('text',{x:x(2025)-8,y:T-7,'text-anchor':'end'},'Actual'),sv('text',{x:x(2025)+8,y:T-7},'Forecast'));
  G.miss=D.misses.map(m=>c.imf.map((f,i)=>Math.max(f+m[2][i]*c.scale,0)));
  gMiss.append(...G.miss.map(v=>sv('path',{d:ln(fut(c,v))})));
  cr.setAttribute('y',T);cr.setAttribute('height',H-T-B);cr.setAttribute('width',W-R)}
+function fore(k){if(!G)return;const{c}=k,{x,y,ln}=G,p=(d,w,dash='',o=1,col=INK)=>gFore.append(sv('path',{d,fill:'none',stroke:col,'stroke-width':w,opacity:o,'stroke-dasharray':dash,'stroke-linejoin':'round'})),X=x(2031);
+ gFore.replaceChildren();const lo=c.p10[5],hi=c.p90[5],e=k.mine.debt[5];
+ gFore.append(sv('path',{d:`M${X+3},${y(hi)}h8V${y(lo)}h-8`,fill:'none',stroke:INK}));
+ const imf=ln(fut(c,c.imf));p(imf,5,'',1,PAPER);p(imf,1.75,DASH.imf);p(ln(c.hist.filter(h=>h[0]>=G.Y0)),2.25);
+ if(k.changed){const b=ln(fut(c,k.base.debt));p(b,4,'',1,PAPER);p(b,2,DASH.start)}
+ const m=ln(fut(c,k.mine.debt));p(m,8,'',1,PAPER);p(m,4);
+ gFore.append(sv('rect',{x:x(2025)-4.5,y:y(c.d0)-4.5,width:9,height:9,fill:PAPER,stroke:INK,'stroke-width':1.75}),sv('rect',{x:X-6,y:y(e)-6,width:12,height:12,fill:PAPER,stroke:INK,'stroke-width':2.5}));
+ for(const v of [lo,hi])if(Math.abs(y(v)-y(e))>19)gFore.append(sv('text',{x:X+17,y:y(v)+(v===hi?9:1),class:'halo'},Math.round(v)+'%'));
+ gFore.append(sv('text',{x:X+17,y:y(e)+8,class:'big',style:'paint-order:stroke;stroke:var(--paper);stroke-width:5px'},Math.round(e)+'%'))}
+function tipDraw(k){const t=$('tip');gHover.replaceChildren();t.hidden=hover==null||!G;if(t.hidden)return;const{c}=k,{x,T,H,B,W,ln}=G,i=hover-2026;
+ gHover.append(sv('line',{x1:x(hover),x2:x(hover),y1:T,y2:H-B,stroke:INK}));
+ const rows=i<0?[['Debt',c.hist.find(q=>q[0]===hover)[1]]]:[['Your scenario',k.mine.debt[i]],['IMF forecast',c.imf[i]]];
+ t.replaceChildren(el('div',{text:hover}),...rows.map(r=>el('div',{text:`${r[0]}  ${f1(r[1])}%`})));
+ if(i>=0)t.append(el('div',{text:`Four in five  ${f1(c.p10[i])}–${f1(c.p90[i])}%`}));
+ if(near!=null){const m=D.misses[near];gHover.append(sv('path',{d:ln(fut(c,G.miss[near])),fill:'none',stroke:INK,'stroke-width':2.25,'clip-path':'url(#cp)'}));t.append(el('p',{text:`Highlighted: the miss on ${m[0]}’s debt in the IMF’s ${m[1]} forecast, scaled to ${c.name}.`}))}
+ const w=t.offsetWidth;t.style.left=(i>=0?Math.max(x(2025)-w-14,0):Math.min(x(hover)+14,Math.max(W-w,0)))+'px'}
 
-function fore(k){if(!G)return;const{c}=k,{x,y,ln,W,R}=G,p=(d,col,w,o=1)=>gFore.append(sv('path',{d,fill:'none',stroke:col,'stroke-width':w,opacity:o,'stroke-linejoin':'round','stroke-linecap':'round'}));
- gFore.replaceChildren();for(const v of [c.p10,c.p90])p(ln(fut(c,v)),'var(--teal)',1.75);
- for(const v of [c.p10,c.p90])gFore.append(sv('text',{x:x(2031)+9,y:y(v[5])+4},Math.round(v[5])));
- p(ln(fut(c,c.imf)),'var(--violet)',2.25);p(ln(c.hist.filter(h=>h[0]>=G.Y0)),'var(--ink)',2.75);
- if(k.changed)p(ln(fut(c,k.base.debt)),'var(--red)',1.5,.5);
- const m=ln(fut(c,k.mine.debt)),e=k.mine.debt[5];p(m,'var(--bg)',6.5);p(m,'var(--red)',3.25);
- // the end label keeps clear of the two range labels
- gFore.append(sv('circle',{cx:x(2031),cy:y(e),r:5.5,fill:'var(--red)',stroke:'var(--bg)','stroke-width':2}));
- let ty=y(e)+7;for(const v of [c.p90[5],c.p10[5]])if(Math.abs(y(v)-y(e))<20)ty=y(v)+(e>v?-10:24);
- gFore.append(sv('text',{x:x(2031)+11,y:ty,class:'big'},Math.round(e)+'%'))}
+/* Drivers: outlined = what happened, solid = scenario */
+function bars(k){const s=$('bars'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const N=[['primary_deficit','Deficit'],['interest','Interest'],['growth','Growth'],['inflation','Inflation'],['exchange_rate','Currency'],['other','Other']],a=k.c.drivers,b=k.mine.sum,all=[...Object.values(a),...Object.values(b)],hi=Math.max(...all,1),lo=Math.min(...all,-1),T=20,B=46,y=v=>T+(hi-v)/(hi-lo)*(H-T-B),w=W/6,bw=Math.min(w*.3,30),small=W<520;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.replaceChildren();
+ s.setAttribute('aria-label',N.map(([q,n])=>`${n}: ${sg(a[q])} from 2015 to 2025${q in b?`, ${sg(b[q])} in your scenario`:''}`).join('. '));
+ N.forEach(([q,n],i)=>{const m=w*(i+.5);for(const[v,x,f]of[[a[q],m-bw-2,'none'],[b[q],m+2,INK]])if(v!=null){const y0=Math.min(y(0),y(v)),h=Math.abs(y(v)-y(0));s.append(sv('rect',{x,y:y0,width:bw,height:Math.max(h,.5),fill:f,stroke:INK,'stroke-width':1.25}),sv('text',{x:x+bw/2,y:v<0?y(v)+14:y(v)-6,'text-anchor':'middle',style:`font-size:${small?11.5:12.5}px;letter-spacing:-.04em`},(v>0?'+':v<-.5?'−':'')+Math.abs(v).toFixed(0)))}
+  s.append(sv('text',{x:m,y:H-6,'text-anchor':'middle',style:small?'font-size:11.5px;letter-spacing:-.05em':''},n))});
+ s.append(sv('line',{x1:0,x2:W,y1:y(0),y2:y(0),stroke:INK,'stroke-width':1.5}))}
+function dial(c){const T=[['Debt range, all countries',D.trust.covAll],[`Debt range, ${c.name}`,c.held],['Crises it caught',D.trust.hit],['Crisis flags that were right',D.trust.right]].map(q=>[q[0],typeof q[1]==='string'?parseFloat(q[1])/100:q[1]]),s=$('dial'),pt=(r,a)=>[120+r*Math.sin(a),120-r*Math.cos(a)].map(v=>v.toFixed(2));s.replaceChildren();
+ for(let r=22;r<=112;r+=15)s.append(sv('circle',{cx:120,cy:120,r,fill:'none',stroke:'var(--hair)','stroke-width':.7}));
+ for(let i=0;i<8;i++){const p=pt(112,i*Math.PI/4);s.append(sv('line',{x1:120,y1:120,x2:p[0],y2:p[1],stroke:'var(--hair)','stroke-width':.7}))}
+ T.forEach(([n,v],i)=>{const r=112-i*22.5,a=v*2*Math.PI,p=pt(r,a);s.append(sv('path',{d:`M120,${120-r}A${r},${r} 0 ${v>.5?1:0} 1 ${p}`,fill:'none',stroke:INK,'stroke-width':4.5-i*.8}),sv('circle',{cx:p[0],cy:p[1],r:4,fill:INK}),sv('text',{x:115,y:124-r,'text-anchor':'end',style:'font-size:12px;paint-order:stroke;stroke:var(--paper);stroke-width:4px'},i+1))});
+ $('tests').replaceChildren(el('tbody',{},...T.map(([n,v],i)=>el('tr',{},el('td',{class:'r',text:i+1}),el('td',{text:n}),el('td',{class:'n',text:pc(v)})))))}
 
-function tipDraw(k){const t=$('tip');gHover.replaceChildren();t.hidden=hover==null||!G;if(t.hidden)return;const{c}=k,{x,T,H,B,W,ln}=G,i=hover-2026,rows=[];
- gHover.append(sv('line',{x1:x(hover),x2:x(hover),y1:T,y2:H-B,stroke:'var(--mute)'}));
- if(i<0)rows.push([c.hist.find(q=>q[0]===hover)[1],'Debt','--ink']);else rows.push([k.mine.debt[i],'Your scenario','--red'],[c.imf[i],'IMF forecast','--violet']);
- t.replaceChildren(el('div',{text:hover}),...rows.map(r=>el('div',{},el('i',{style:`background:var(${r[2]})`}),el('b',{text:f1(r[0])}),' '+r[1])));
- if(i>=0)t.append(el('div',{text:`Four in five: ${f1(c.p10[i])} to ${f1(c.p90[i])}`}));
- if(near!=null){const m=D.misses[near];gHover.append(sv('path',{d:ln(fut(c,G.miss[near])),fill:'none',stroke:'var(--teal)','stroke-width':3,'clip-path':'url(#cp)'}));t.append(el('div',{class:'small',text:`Highlighted: the miss on ${m[0]}’s debt in the IMF’s ${m[1]} forecast, scaled to ${c.name}.`}))}
- const off=svg.getBoundingClientRect().left-svg.parentElement.getBoundingClientRect().left,w=t.offsetWidth;t.style.left=off+(i>=0?Math.max(x(2025)-w-14,0):Math.min(x(hover)+14,Math.max(W-w,0)))+'px'}
+/* Map */
+const M=D.map,inC=Object.fromEntries(D.in_crisis.map(c=>[c.iso,c.country])),R=Object.fromEntries(D.risk.map(r=>[r.iso,r])),dotR=p=>.9+2.9*Math.sqrt(p/D.risk[0].p);
+const LAB={GHA:[-95,46,'end'],NGA:[-60,86,'end'],TUN:[-120,8,'end'],ITA:[-120,-10,'end'],EGY:[34,26,'start'],TUR:[46,-24,'start'],KEN:[62,42,'start'],IND:[-34,46,'end'],LKA:[36,44,'start'],BRA:[92,38,'start']};
+let mapW=0,mHot=null;const gM=sv('g'),gN=sv('g'),gH=sv('g');$('map').append(gM,gN,gH);
+const dotPath=(a,z)=>{let d='';for(let i=0;i<a.length;i+=2)d+=`M${((a[i]+.5)*M.step*z).toFixed(1)},${((a[i+1]*M.step+14)*z).toFixed(1)}h.01`;return d};
+function map(){const s=$('map'),W=s.clientWidth;if(!W)return;const z=W/M.width,H=(M.height+34)*z;
+ if(W!==mapW){mapW=W;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.height=H+'px';gM.replaceChildren(sv('path',{d:M.lines,transform:`scale(${z}) translate(0,${14-M.top})`,fill:'none',stroke:'var(--hair)','stroke-width':.8,'vector-effect':'non-scaling-stroke'}),sv('path',{d:M.edge,transform:`scale(${z}) translate(0,${14-M.top})`,fill:'none',stroke:'var(--hair)','vector-effect':'non-scaling-stroke'}));
+  const add=(d,w,col)=>gM.append(sv('path',{d,stroke:col,'stroke-width':w,'stroke-linecap':'round',fill:'none'}));
+  for(const c in M.dots){const d=dotPath(M.dots[c],z);if(c in inC){add(d,6.8*z,INK);add(d,3.6*z,PAPER)}else if(c in R)add(d,Math.max(2*dotR(R[c].p)*z,.9),INK);else add(d,Math.max(2.4*z,.9),'var(--dot)')}}
+ gN.replaceChildren();const k=5;for(const c in D.countries){const x=(M.at[c][0]+.5)*M.step*z,y=(M.at[c][1]*M.step+14)*z,on=c===st.c;
+  if(on||W>820){const[lx,ly,an]=LAB[c],q=W>820?z:Math.max(z,.42),X=x+lx*q,Y=y+ly*q,dir=an==='end'?-1:1;gN.append(sv('path',{d:`M${x},${y}L${X},${Y}h${dir*6}`,fill:'none',stroke:PAPER,'stroke-width':4}),sv('path',{d:`M${x},${y}L${X},${Y}h${dir*6}`,fill:'none',stroke:INK,'stroke-width':1}),sv('text',{x:X+dir*11,y:Y+4.5,'text-anchor':an,class:'halo',style:on?'font-weight:500':''},D.countries[c].name))}
+  gN.append(sv('rect',{x:x-k,y:y-k,width:2*k,height:2*k,fill:on?INK:PAPER,stroke:INK,'stroke-width':1.75}))}}
+const ISO=(()=>{const a=[];for(const c in M.dots)for(let i=0;i<M.dots[c].length;i+=2)a.push([M.dots[c][i],M.dots[c][i+1],c]);return a})();
+function mapAt(e){const b=$('map').getBoundingClientRect(),z=b.width/M.width,px=(e.clientX-b.left)/z,py=(e.clientY-b.top)/z-14;let best=16,hit=null;for(const c in D.countries){const d=Math.hypot((M.at[c][0]+.5)*M.step-px,M.at[c][1]*M.step-py);if(d*z<12&&d<best+30/z){best=Math.min(best,d);hit=c}}if(hit)return hit;for(const[x,y,c]of ISO)if(c in R||c in inC){const d=Math.hypot((x+.5)*M.step-px,y*M.step-py);if(d<best){best=d;hit=c}}return hit}
+function mapTip(e){const c=e&&mapAt(e),t=$('mtip');t.hidden=!c;gH.replaceChildren();if(!c)return;const r=R[c],b=$('map').getBoundingClientRect(),z=b.width/M.width;
+ gH.append(sv('path',{d:dotPath(M.dots[c],z),stroke:INK,'stroke-width':8*z,'stroke-linecap':'square'}));
+ t.replaceChildren(el('div',{text:r?r.country:inC[c]||D.countries[c].name}),el('div',{text:r?`${r.p<.01?'Under 1%':pc(r.p)}, rank ${r.rank} of ${D.risk.length}`:c in inC?'Already in distress':'Not scored'}));if(r&&r.drivers!=='none stands out')t.append(el('p',{text:cap(r.drivers)}));if(c in D.countries)t.append(el('p',{text:c===st.c?'Shown on this page':'Select to see its debt'}));
+ const w=t.offsetWidth,h=t.offsetHeight,x=e.clientX-b.left,y=e.clientY-b.top;t.style.left=Math.max(0,x+16+w>b.width?x-16-w:x+16)+'px';t.style.top=Math.max(0,Math.min(y-h/2,b.height-h))+'px'}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
 
-function bars(id,sum,lim){const N={primary_deficit:'Primary deficit',interest:'Interest',growth:'Growth',inflation:'Inflation',exchange_rate:'Exchange rate',other:'Other'};
- $(id).replaceChildren(...Object.keys(N).filter(k=>k in sum).map(k=>{const v=sum[k],w=Math.abs(v)/lim*36,s=v<0?'right':'left',t=el('div',{class:'track'},el('i',{class:v<0?'neg':'',style:`${s}:50%;width:${w}%`}),el('em',{text:sg(v),style:`${s}:calc(${50+w}% + 6px)`}));return el('div',{class:'row'},el('span',{text:N[k]}),t)}))}
-
-function show(){for(const a of $('nav').children){const on=st.v==='crisis'?a.dataset.v==='crisis':a.dataset.c===st.c;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
- $('pick').value=st.v==='crisis'?'crisis':st.c;
- $('debt').hidden=st.v!=='debt';$('crisis').hidden=st.v==='debt';if(st.v==='crisis')return;
- const k=calc(),{c}=k,e=k.mine.debt[5],b=k.base.debt[5],n=c.name;
- $('say').textContent=Math.abs(e-c.d0)<1?`${poss(n)} debt stays near ${Math.round(c.d0)}% of GDP through 2031`:`${poss(n)} debt ${e>c.d0?'rises':'falls'} from ${Math.round(c.d0)}% to ${Math.round(e)}% of GDP by 2031`;
- $('sub').textContent=k.changed?`That is your scenario: ${Math.abs(e-b)<.5?'about the same as':Math.abs(e-b).toFixed(0)+' points '+(e>b?'higher than':'lower than')} the starting point of ${Math.round(b)}%, shown as the faint red line.`:`This uses the IMF’s forecasts for growth, budgets and interest. The IMF’s own debt forecast is ${Math.round(c.imf[5])}%. Move the red controls to test your view.`;
- $('key').replaceChildren(...[['Debt so far','--ink'],['Your scenario','--red'],['IMF forecast','--violet'],['Past forecast misses','--teal','m']].map(q=>el('span',{},el('i',{class:q[2]||'',style:`background:var(${q[1]})`}),q[0])));
+function show(){const k=calc(),{c}=k,e=k.mine.debt[5],b=k.base.debt[5],n=c.name,flat=Math.abs(e-c.d0)<1;
+ for(const a of $('nav').children)a.dataset.c===st.c?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');$('pick').value=st.c;
+ $('say').replaceChildren(poss(n)+' debt,',el('br'),flat?`steady at ${Math.round(c.d0)}%.`:`${Math.round(c.d0)}% to ${Math.round(e)}%.`);
+ $('sub').textContent=(flat?`Debt stays near ${Math.round(c.d0)}% of GDP from 2025 to 2031. `:`Debt ${e>c.d0?'rises':'falls'} as a share of GDP between 2025 and 2031. `)+(k.changed?`That is your scenario: ${Math.abs(e-b)<.5?'about the same as':Math.abs(e-b).toFixed(0)+' points '+(e>b?'higher than':'lower than')} the starting point of ${Math.round(b)}%.`:`This uses the IMF’s forecasts for growth, budgets and interest. The IMF’s own debt forecast is ${Math.round(c.imf[5])}%.`);
+ $('key').replaceChildren(...[['Your scenario',4,''],['IMF forecast',1.75,DASH.imf],...(k.changed?[['Starting point',2,DASH.start]]:[]),['Past forecast misses',.8,'']].map(q=>{const s=sv('svg',{viewBox:'0 0 44 9','aria-hidden':'true'});(q[1]<1?[1.5,4.5,7.5]:[4.5]).forEach(y=>s.append(sv('line',{x1:0,x2:44,y1:y,y2:y,stroke:INK,'stroke-width':q[1],'stroke-dasharray':q[2]})));return el('span',{},s,q[0])}));
  $('stress').value=st.stress;$('stressNote').textContent=NOTE[st.stress];$('reset').disabled=!k.changed;
- for(const[s,,,,,val]of C){const i=$('s-'+s),none=s==='fx'&&!c.fx_share,now=val(k.p),was=val(k.p0),o=$('o-'+s);i.value=st.adj[s];i.disabled=none;i.setAttribute('aria-valuetext',now);o.className=!none&&now!==was?'on':'';o.replaceChildren(none?'No effect':now,...(none?[el('small',{text:'debt is in euros'})]:now!==was?[el('small',{text:'was '+was})]:[]))}
- const r=D.risk.find(q=>q.iso===st.c),inC=D.in_crisis.includes(n);
- $('qTitle').textContent='What this means for '+n;
- $('facts').replaceChildren(...[['What budget would stop debt rising?',sg(k.hold)+'%',`of GDP before interest payments, in 2031. Your scenario has ${sg(k.p[5].pb)}%.`],
-  ['Will debt be higher than today?',pc(c.up)+' chance','that it is higher in 2031 than in 2025, if IMF forecasts miss the way they used to.'],
-  ['Is a debt crisis likely?',r?pc(r.p)+' chance':inC?'In distress':'Not scored',r?`of external debt distress starting in 2026–28. That ranks ${r.rank} of ${D.risk.length}, where 1 is riskiest.`:inC?`${n} is already behind on, or rescheduling, its external debt.`:'The crisis model covers developing countries only.']].map(q=>el('div',{},el('dt',{text:q[0]}),el('dd',{class:'v',text:q[1]}),el('dd',{text:q[2]}))));
- $('held').textContent=`For ${n} it held ${pc(c.held)}${c.held<.6?', so treat it as too narrow here':''}.`;
- $('nums').replaceChildren(el('thead',{},el('tr',{},...['Year','Your scenario','Starting point','IMF forecast','Low end','High end'].map((t,i)=>el('th',{text:t,class:i?'n':''})))),el('tbody',{},...c.imf.map((m,i)=>el('tr',{},...[2026+i,f1(k.mine.debt[i]),f1(k.base.debt[i]),f1(m),f1(c.p10[i]),f1(c.p90[i])].map((t,j)=>el('td',{text:t,class:j?'n':''}))))));
- $('drvTitle').textContent=`What moves ${poss(n)} debt`;const lim=Math.max(...[...Object.values(c.drivers),...Object.values(k.mine.sum)].map(Math.abs));bars('past',c.drivers,lim);bars('next',k.mine.sum,lim);
- back(k);fore(k);tipDraw(k)}
+ for(const[s,,,,,val]of C){const i=$('s-'+s),none=s==='fx'&&!c.fx_share,now=val(k.p),was=val(k.p0);i.value=st.adj[s];i.disabled=none;i.setAttribute('aria-valuetext',none?'No effect':now);$('o-'+s).replaceChildren(none?'No effect':now,...(none?[el('small',{text:'debt is in euros'})]:now!==was?[el('small',{text:'was '+was})]:[]))}
+ const r=R[st.c],bad=st.c in inC;
+ $('facts').replaceChildren(...[['Debt in 2031',Math.round(e)+'%',`of GDP. Four in five past misses would put it between ${Math.round(c.p10[5])}% and ${Math.round(c.p90[5])}%.`],
+  ['Budget that stops debt rising',sg(k.hold)+'%',`of GDP before interest, in 2031. Your scenario has ${sg(k.p[5].pb)}%.`],
+  ['Chance debt ends higher',pc(c.up),'in 2031 than in 2025, if IMF forecasts miss the way they used to.'],
+  ['Debt crisis',r?pc(r.p):bad?'In distress':'Not scored',r?`chance of external debt distress starting in 2026–28. Rank ${r.rank} of ${D.risk.length}, where 1 is riskiest.`:bad?`${n} is already behind on, or rescheduling, its external debt.`:'The crisis model covers developing countries only.']].map(q=>el('div',{},el('dt',{text:q[0]}),el('dd',{class:'v',text:q[1],style:q[1].length>6?'font-size:clamp(27px,3vw,42px)':''}),el('dd',{class:'t',text:q[2]}))));
+ $('held').textContent=`Tested on later years, that range held ${D.trust.covAll} of outcomes across all countries and ${pc(c.held)} for ${n}${c.held<.6?', so treat it as too narrow here':''}.`;
+ $('nums').replaceChildren(el('thead',{},el('tr',{},...['Year','Your scenario','Starting point','IMF forecast','Low end','High end'].map((t,i)=>el('th',{text:t,class:i?'n':''})))),el('tbody',{},...c.imf.map((m,i)=>el('tr',{},...[2026+i,f1(k.mine.debt[i]),f1(k.base.debt[i]),f1(m),f1(c.p10[i]),f1(c.p90[i])].map((t,j)=>el('td',{text:t,class:j?'n':'r'}))))));
+ $('drvTitle').textContent=`What moves ${poss(n)} debt`;gauge(k);bars(k);dial(c);back(k);fore(k);tipDraw(k);map()}
 
-function risk(){const q=st.q.trim().toLowerCase(),hit=D.risk.filter(r=>r.country.toLowerCase().includes(q)),rows=q||st.all?hit:hit.slice(0,15),mx=D.risk[0].p;
- $('risk').replaceChildren(...rows.map(r=>el('div',{class:'risk'},el('span',{class:'r',text:r.rank}),el('span',{text:r.country}),el('span',{class:'bar'},el('i',{style:`width:${r.p/mx*66}%`}),el('b',{text:r.p<.01?'<1%':pc(r.p)})),el('span',{class:'why',text:(r.drivers==='none stands out'?'No sign stands out':r.drivers[0].toUpperCase()+r.drivers.slice(1))+(r.missing?` (${r.missing} sign${r.missing>1?'s':''} missing)`:'')}))));
- const d=q?D.in_crisis.filter(n=>n.toLowerCase().includes(q)):[];$('none').hidden=!!hit.length;$('none').textContent=d.length?`${d.join(', ')}: already in distress, so not scored.`:'No match. The model covers developing countries in World Bank debt data.';
- $('more').hidden=!!q;$('more').textContent=st.all?'Show the top 15':`Show all ${D.risk.length} countries`}
+function risk(){const q=st.q.trim().toLowerCase(),hit=D.risk.filter(r=>r.country.toLowerCase().includes(q)),rows=q||st.all?hit:hit.slice(0,12);
+ $('risk').replaceChildren(...rows.map(r=>{const t=el('tr',{},el('td',{class:'r',text:r.rank}),el('td',{},r.iso in D.countries?el('a',{href:'#'+slug(D.countries[r.iso].name),'data-c':r.iso,text:r.country}):r.country),el('td',{class:'r',style:'white-space:nowrap'},el('span',{style:'display:inline-block;min-width:3ch;text-align:right',text:r.p<.01?'<1%':pc(r.p)}),el('span',{class:'bar',style:`width:${(r.p*150).toFixed(0)}px`})),el('td',{text:(r.drivers==='none stands out'?'No sign stands out':cap(r.drivers))+(r.missing?` (${r.missing} sign${r.missing>1?'s':''} missing)`:'')}));return t}));
+ const all=D.in_crisis.map(c=>c.country),d=q?all.filter(n=>n.toLowerCase().includes(q)):all;$('reg').hidden=!hit.length;
+ $('none').textContent=d.length?`Already in distress, so not scored: ${d.join(', ')}.`:hit.length?'':'No match. The model covers developing countries in World Bank debt data.';
+ $('more').hidden=!!q;$('more').textContent=st.all?'Show the top 12':`Show all ${D.risk.length}`}
 
-$('nav').append(...Object.entries(D.countries).map(([c,v])=>el('a',{href:'#'+slug(v.name),'data-c':c,text:v.name})),el('a',{href:'#crisis-scores','data-v':'crisis',text:'Crisis scores'}));
-$('pick').append(...Object.entries(D.countries).map(([c,v])=>el('option',{value:c,text:v.name})),el('option',{value:'crisis',text:'Crisis scores, all countries'}));
-$('ctls').append(...C.map(([s,t,a,b,p])=>{const z=-a/(b-a);return el('div',{},el('label',{for:'s-'+s,text:t}),el('output',{id:'o-'+s,for:'s-'+s}),el('div',{class:'rail'},el('i',{style:`left:calc(${z*100}% + ${10-z*22}px)`}),el('input',{type:'range',id:'s-'+s,min:a,max:b,step:p})))}),
- el('div',{},el('label',{for:'stress',text:'Add a shock'}),el('div',{class:'stressbox'},el('select',{id:'stress'},...Object.keys(NAME).map(n=>el('option',{value:n,text:NAME[n]}))),el('button',{type:'button',class:'btn',id:'reset',text:'Reset'})),el('p',{class:'small',id:'stressNote',style:'margin:8px 0 0'})));
-$('cSay').textContent=`${D.risk[0].country}, ${D.risk[1].country} and ${D.risk[2].country} look most at risk of a new debt crisis`;
-$('riskIntro').textContent=`Estimated chance that external debt distress starts in 2026–28, for ${D.risk.length} developing countries not already in it. Distress means missed payments jump, or a sizeable share of debt is rescheduled.`;
-$('inc').textContent=D.in_crisis.join(', ')+'.';$('cnt').textContent=D.miss_count.toLocaleString('en');for(const[i,v]of Object.entries(D.trust))$(i).textContent=v;
-const keep=()=>window.claude?.hot?.snapshot?.(()=>st);
-const view=(v,c)=>{st.v=v;if(c)st.c=c;hover=near=null;show()};
-const fromHash=()=>{const h=location.hash.slice(1);if(h==='crisis-scores')return['crisis'];const c=Object.keys(D.countries).find(c=>slug(D.countries[c].name)===h);return c&&['debt',c]};
-$('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();view(a.dataset.v||'debt',a.dataset.c);try{history.replaceState(null,'',a.getAttribute('href'))}catch{}keep()});
-$('pick').addEventListener('change',e=>{const v=e.target.value,c=v!=='crisis'&&v;view(c?'debt':'crisis',c);try{history.replaceState(null,'',c?'#'+slug(D.countries[c].name):'#crisis-scores')}catch{}keep()});
-addEventListener('hashchange',()=>{const h=fromHash();if(h)view(...h)});
-$('ctls').addEventListener('input',e=>{if(e.target.type==='range'){st.adj[e.target.id.slice(2)]=+e.target.value;show();keep()}});
-$('stress').addEventListener('change',e=>{st.stress=e.target.value;show();keep()});
-$('reset').addEventListener('click',()=>{st.adj=zero();st.stress='None';show();keep()});
-$('form').addEventListener('submit',e=>e.preventDefault());
-$('find').addEventListener('input',e=>{st.q=e.target.value;risk();keep()});
-$('more').addEventListener('click',()=>{st.all=!st.all;risk();keep()});
+for(const[c,v]of Object.entries(D.countries)){$('nav').append(el('a',{href:'#'+slug(v.name),'data-c':c,text:v.name}));$('pick').append(el('option',{value:c,text:v.name}))}
+$('ctls').append(...C.map(([s,t,a,b,p])=>{const z=-a/(b-a);return el('div',{},el('label',{for:'s-'+s,text:t}),el('output',{id:'o-'+s,for:'s-'+s}),el('div',{class:'rail'},el('i',{style:`left:calc(${z*100}% + ${9-z*18}px)`}),el('input',{type:'range',id:'s-'+s,min:a,max:b,step:p})))}),
+ el('div',{},el('label',{for:'stress',text:'Add a shock'}),el('div',{class:'line'},el('select',{id:'stress'},...Object.keys(NAME).map(n=>el('option',{value:n,text:NAME[n]}))),el('button',{type:'button',class:'btn',id:'reset',text:'Reset'})),el('p',{id:'stressNote',style:'font-size:14px;margin-top:8px'})));
+$('riskIntro').textContent=`Bigger dots mean a higher chance that external debt distress starts in 2026–28. ${D.risk[0].country}, ${D.risk[1].country} and ${D.risk[2].country} score highest of ${D.risk.length} developing countries. Select a square to see that country’s debt.`;
+const ic=(...k)=>{const s=sv('svg',{width:18,height:18,'aria-hidden':'true'});s.append(...k);return s},dot=(r,o={})=>sv('circle',{cx:9,cy:9,r,fill:INK,...o});
+$('mapkey').append(...[[ic(dot(1.8)),'2%'],[ic(dot(4)),'20%'],[ic(dot(7)),pc(D.risk[0].p)+' chance'],[ic(dot(5.5,{fill:'none',stroke:INK,'stroke-width':2})),'Already in distress'],[ic(dot(1.6,{fill:'var(--dot)'})),'Not scored'],[ic(sv('rect',{x:4,y:4,width:10,height:10,fill:PAPER,stroke:INK,'stroke-width':1.75})),'Debt shown on this page']].map(q=>el('span',{},...q)));
+$('barkey').append(...[['none','2015 to 2025'],[INK,'Your scenario, 2026 to 2031']].map(q=>el('span',{},ic(sv('rect',{x:3,y:3,width:12,height:12,fill:q[0],stroke:INK,'stroke-width':1.25})),q[1])));
+$('cnt').textContent=D.miss_count.toLocaleString('en');$('lbn').textContent=D.trust.lbn;$('gha').textContent=D.trust.gha;
+const go=(c,up)=>{st.c=c;hover=near=null;show();try{history.replaceState(null,'','#'+slug(D.countries[c].name))}catch{}if(up)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+const fromHash=()=>Object.keys(D.countries).find(c=>slug(D.countries[c].name)===location.hash.slice(1));
+for(const i of ['nav','risk'])$(i).addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();go(a.dataset.c,i==='risk')}});
+$('pick').addEventListener('change',e=>go(e.target.value));
+addEventListener('hashchange',()=>{const c=fromHash();if(c)go(c)});
+$('ctls').addEventListener('input',e=>{if(e.target.type==='range'){st.adj[e.target.id.slice(2)]=+e.target.value;show()}});
+$('stress').addEventListener('change',e=>{st.stress=e.target.value;show()});
+$('reset').addEventListener('click',()=>{st.adj=zero();st.stress='None';show()});
+$('ctls').addEventListener('submit',e=>e.preventDefault());
+$('find').addEventListener('input',e=>{st.q=e.target.value;risk()});
+$('more').addEventListener('click',()=>{st.all=!st.all;risk()});
+const mp=$('map');mp.addEventListener('pointermove',mapTip);mp.addEventListener('pointerleave',()=>mapTip());mp.addEventListener('click',e=>{const c=mapAt(e);mapTip(e);if(c in D.countries&&c!==st.c)go(c,true)});
 const tipNow=()=>tipDraw(calc()),off=()=>{hover=near=null;tipNow()};
 const move=e=>{if(!G)return;const b=svg.getBoundingClientRect(),px=e.clientX-b.left,py=e.clientY-b.top,yr=G.Y0+(px-G.L)/(G.W-G.L-G.R)*(2031-G.Y0);hover=Math.min(2031,Math.max(G.Y0,Math.round(yr)));near=null;
  if(yr>2025.6&&yr<=2031.2){const c=D.countries[st.c],t=Math.min(yr,2031)-2025,i=Math.floor(t),w=t-i;let best=9;G.miss.forEach((m,j)=>{const at=n=>n===0?c.d0:m[Math.min(n,6)-1],v=at(i)*(1-w)+at(i+1)*w,d=Math.abs(G.y(v)-py);if(v<=G.top&&d<best){best=d;near=j}})}tipNow()};
 svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',off);svg.addEventListener('blur',off);
 svg.addEventListener('keydown',e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();near=null;hover=Math.min(2031,Math.max(G.Y0,(hover??2025)+s));tipNow()}else if(e.key==='Escape')off()});
-const start=s=>{if(s&&s.c in D.countries)st={...st,...s,adj:{...zero(),...s.adj}};else{const h=fromHash();if(h){st.v=h[0];st.c=h[1]||st.c}}$('find').value=st.q;show();risk()};
-start();const h=window.claude?.hot;if(h?.ready)h.ready(s=>{if(s?.c)start(s)});else if(h?.data?.c)start(h.data);
-const ro=new ResizeObserver(()=>{if(st.v==='debt')show()});ro.observe(svg);
-// One moment of motion: the lines fan out from 2025 on first load
+st.c=fromHash()||st.c;show();risk();if(location.hash==='#crisis-scores')$('crisis-scores').scrollIntoView();
+const ro=new ResizeObserver(()=>show());ro.observe(document.querySelector('.sheet'));
+// One moment of motion: the misses fan out from 2025 on first load
 if(G&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden){const t0=performance.now(),x0=G.x(2025),full=()=>G.W-G.R,tick=t=>{const u=Math.min((t-t0)/900,1),q=1-(1-u)**3;cr.setAttribute('width',x0+(full()-x0)*q);if(u<1)requestAnimationFrame(tick)};cr.setAttribute('width',x0);requestAnimationFrame(tick);setTimeout(()=>cr.setAttribute('width',full()),1100)}
 }</script></body></html>

@@ -40,7 +40,7 @@ now = panel[panel.year == 2025]
 misses = ranges.sample_misses(E)
 data = dict(misses=[[c, int(e), [round(float(v), 3) for v in row]] for (c, e), row in zip(misses.index, misses.to_numpy())],
             miss_count=int(E[E.k == 6].shape[0]), countries={i: country(i, n) for i, n in COUNTRIES.items()}, risk=scores.to_dict("records"),
-            in_crisis=sorted(now[now.in_crisis].country),
+            in_crisis=now[now.in_crisis].sort_values("country")[["iso", "country"]].to_dict("records"), map=json.loads((ROOT / "dashboard" / "map.json").read_text()),
             trust=dict(covAll=cov(later), hit=f"{f['caught']:.0%}",
                        right=f"{f['right when flagged']:.0%}", lbn=score("LBN", 2019), gha=score("GHA", 2021)))
 html = (ROOT / "dashboard" / "template.html").read_text(encoding="utf-8")

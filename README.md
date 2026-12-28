@@ -25,6 +25,7 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md).
 - `debtmodel/data.py`: sources and derived ratios.
 - `debtmodel/crisis_data.py`: what counts as a crisis, and the warning signs.
 - `debtmodel/crisis.py`: the crisis model and its backtest.
+- `dashboard/map.json`: the dotted world map, made by `scripts/map.cjs` from Natural Earth. It only needs rebuilding if the map changes.
 - `dashboard/template.html`: the interactive page. Its JavaScript repeats the debt equation in `model.py`, so change both together. The live site is served from the
   `gh-pages` branch, where `output/dashboard.html` is copied as `index.html`; it does not update by itself.
 
