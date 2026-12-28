@@ -1,6 +1,6 @@
 # Sovereign debt projections and crisis risk
 
-**[Open the interactive dashboard](https://dia-quant.github.io/sovereign-debt-projections/)**
+**[Why we picked what we picked](https://dia-quant.github.io/sovereign-debt-projections/)** and **[the interactive explorer](https://dia-quant.github.io/sovereign-debt-projections/dashboard.html)**
 
 Projects general government debt (% of GDP) to 2031 for ten countries (Ghana, Sri Lanka, Italy,
 Brazil, India, Kenya, Egypt, Nigeria, Tunisia and Turkey), breaks down past changes, stress-tests the outlook and gives tested 80% ranges.
@@ -13,7 +13,7 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md).
     .venv/bin/python scripts/fetch.py      # download sources, build data/panel.csv (add --refresh to re-download)
     .venv/bin/python scripts/report.py     # charts, tables, output/results.md
     .venv/bin/python scripts/crisis_report.py   # crisis model backtest, scores, output/crisis.md
-    .venv/bin/python scripts/dashboard.py       # interactive page: output/dashboard.html
+    .venv/bin/python scripts/dashboard.py       # web pages: output/index.html and output/dashboard.html
     .venv/bin/python -m pytest -q
 
 ## Where things are
@@ -27,7 +27,9 @@ Results: [projections](output/results.md) and [crisis model](output/crisis.md).
 - `debtmodel/crisis.py`: the crisis model and its backtest.
 - `dashboard/map.json`: the dotted world map, made by `scripts/map.cjs` from Natural Earth. It only needs rebuilding if the map changes.
 - `dashboard/template.html`: the interactive page. Its JavaScript repeats the debt equation in `model.py`, so change both together. The live site is served from the
-  `gh-pages` branch, where `output/dashboard.html` is copied as `index.html`; it does not update by itself.
+  `gh-pages` branch, where `output/index.html` and `output/dashboard.html` are copied; it does not update by itself.
+- `dashboard/landing.html`: the landing page, which explains the choices. Its evidence comes from the results and from
+  `data/decisions.json` (made by `scripts/decisions.py`). Update its wording when a choice changes.
 
 ## Method
 

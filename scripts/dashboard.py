@@ -1,4 +1,4 @@
-"""Write output/dashboard.html: one self-contained page built from the current results.
+"""Write output/dashboard.html and output/index.html (the landing page) from the current results.
 
 Run scripts/report.py and scripts/crisis_report.py first.
 """
@@ -47,3 +47,20 @@ html = (ROOT / "dashboard" / "template.html").read_text(encoding="utf-8")
 out = ROOT / "output" / "dashboard.html"
 out.write_text(html.replace("/*DATA*/", json.dumps(data, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")), encoding="utf-8")
 print(out, f"{out.stat().st_size / 1e3:.0f} KB", data["trust"])
+
+# Landing page: the choices we made and the evidence for them
+table = (ROOT / "output" / "crisis.md").read_text().split("| method |")[1].splitlines()[2:6]
+table = {c[0]: c for c in ([x.strip() for x in r.strip("|").split("|")] for r in table)}
+new = backtest.new_countries(E)
+facts = dict(names=COUNTRIES, map=data["map"], median=[round(float(v), 1) for v in E.groupby("k").error.median()],
+             auc=[[n, float(table[k][1])] for n, k in [("Debt as a share of GDP", "Government debt / GDP only"), ("Past crises and missed payments", "Past crises and arrears only"), ("The model we picked", "Model")]],
+             **json.loads((ROOT / "data" / "decisions.json").read_text()))
+held = {i: f"{data['countries'][i]['held']:.0%}" for i in ("GHA", "LKA")}
+words = dict(N=len(scores), NC=cov(new), LY=cov(later), MC=f"{round(data['miss_count'], -1):,}", GHA=held["GHA"], LKA=held["LKA"], LBN=data["trust"]["lbn"], GHAS=data["trust"]["gha"], RIGHT=data["trust"]["right"],
+             HIT=data["trust"]["hit"], HITP=f"{float(table['Past crises and arrears only'][3]):.0%}", SLUGS="|".join(n.lower().replace(" ", "-") for n in COUNTRIES.values()))
+page = (ROOT / "dashboard" / "landing.html").read_text(encoding="utf-8")
+for k, v in words.items():
+    assert f"__{k}__" in page, k
+    page = page.replace(f"__{k}__", str(v))
+page = page.replace("/*DATA*/", json.dumps(facts, ensure_ascii=False, allow_nan=False).replace("</", "<\\/"))
+(ROOT / "output" / "index.html").write_text(page, encoding="utf-8")

@@ -87,3 +87,15 @@ def test_baseline_is_close_enough_to_the_imf_to_show(panel):
         imf = panel[(panel.iso == iso) & (panel.year == 2031)].debt.item()
         assert abs(project(d0, p, a).iloc[-1] - imf) < 10, iso
         assert p.depreciation.diff().abs().max() < .15, iso     # no joins between forecast vintages
+
+def test_landing_page_evidence_is_current(panel):
+    import json
+    from debtmodel.data import COUNTRIES, ROOT
+    from debtmodel.model import project
+    from debtmodel.scenarios import baseline
+    gaps = json.loads((ROOT / "data" / "decisions.json").read_text())["gaps"]
+    for iso in COUNTRIES:
+        _, d0, p, a = baseline(panel, iso)
+        imf = panel[(panel.iso == iso) & (panel.year == 2031)].debt.item()
+        assert project(d0, p, a).iloc[-1] - imf == pytest.approx(gaps[iso], abs=.06), iso
+    assert all(abs(v) > 10 for k, v in gaps.items() if k not in COUNTRIES)

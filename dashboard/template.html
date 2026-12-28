@@ -16,7 +16,7 @@ button,input,select{font:inherit;color:inherit;border-radius:0}a{color:inherit;t
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:14px;border-bottom:1.5px solid}
-.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:19px;letter-spacing:-.02em;margin-right:auto}.brand svg{width:22px;height:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:19px;letter-spacing:-.02em;margin-right:auto;text-decoration:none}.brand svg{width:22px;height:20px}
 nav{display:flex;border-bottom:1px solid}nav a{flex:1 1 auto;text-align:center;padding:11px 8px;text-decoration:none;font-size:15px;border-left:1px solid var(--hair)}nav a:first-child{border:0}nav a:hover{text-decoration:underline}nav a[aria-current]{background:var(--ink);color:var(--paper)}
 .pickbox{display:none;padding-block:12px;border-bottom:1px solid}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,350px);gap:20px 48px;padding-block:clamp(20px,2.6vw,34px)}
@@ -60,7 +60,7 @@ footer{padding-block:16px 40px}footer p{max-width:100ch}
  .ctls{grid-template-columns:minmax(0,1fr)}.ctls>div:nth-child(n){border-left:0;padding-inline:0;border-bottom:1px solid var(--hair)}.ctls>div:last-child{border:0}.trust{grid-template-columns:minmax(0,1fr)}.trust svg{max-width:260px}
  #reg thead{display:none}#reg tr{display:grid;grid-template-columns:34px 1fr auto;border-bottom:1px solid var(--hair);padding-block:8px}#reg td{border:0;padding:0}#reg td:nth-child(4){grid-column:2/-1;font-size:14px;color:var(--soft)}td .bar{display:none}}
 </style></head><body><div class="sheet">
-<header><div class="brand"><svg viewBox="0 0 22 20" aria-hidden="true"><path d="M0 12h4v8H0zM6 7h4v13H6zM12 3h4v17h-4zM18 0h4v20h-4z" fill="currentColor"/></svg>Sovereign debt explorer</div><span class="m">IMF forecasts, October 2026</span></header>
+<header><a class="brand" href="index.html"><svg viewBox="0 0 22 20" aria-hidden="true"><path d="M0 12h4v8H0zM6 7h4v13H6zM12 3h4v17h-4zM18 0h4v20h-4z" fill="currentColor"/></svg>Sovereign debt explorer</a><a href="index.html" style="padding-block:10px">Why we picked what we picked</a><span class="m">IMF forecasts, October 2026</span></header>
 <nav id="nav" aria-label="Country"></nav>
 <div class="pickbox"><select id="pick" aria-label="Country"></select></div>
 <main>
